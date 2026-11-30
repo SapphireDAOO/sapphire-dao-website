@@ -92,12 +92,12 @@ export function InvoiceActivityChart({
                   >
                     <stop
                       offset="5%"
-                      stopColor="hsl(var(--chart-2))"
+                      stopColor="hsl(var(--chart-3))"
                       stopOpacity={0.3}
                     />
                     <stop
                       offset="95%"
-                      stopColor="hsl(var(--chart-2))"
+                      stopColor="hsl(var(--chart-3))"
                       stopOpacity={0}
                     />
                   </linearGradient>
@@ -149,7 +149,7 @@ export function InvoiceActivityChart({
                   type="monotone"
                   dataKey="intermediated"
                   name="Intermediated Platforms"
-                  stroke="hsl(var(--chart-2))"
+                  stroke="hsl(var(--chart-3))"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#colorIntermediated)"
