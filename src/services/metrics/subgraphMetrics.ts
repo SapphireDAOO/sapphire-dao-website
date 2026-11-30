@@ -13,6 +13,7 @@ import {
   METRICS_SNAPSHOT_QUERY,
   FEE_RECEIVER_TOTALS_QUERY,
   STORAGE_CONFIG_QUERY,
+  PROTOCOL_SETTINGS_QUERY,
 } from "../graphql/metricsQueries";
 import { throwSubgraphError } from "./errors";
 
@@ -587,4 +588,42 @@ export const fetchFeeReceiverChangedAt = async (
   const updatedAt = result.data?.storageConfiguration?.updatedAt;
   
   return updatedAt != null ? Number(updatedAt) : null;
+};
+
+export type ProtocolSettings = {
+  owner: string | null;
+  feeReceiver: string | null;
+  intermediatedPlatformsOperator: string | null;
+  feeSigner: string | null;
+  emergencyPauser: string | null;
+  weth: string | null;
+  updatedAt: number | null;
+  authorized: string[];
+};
+
+export const fetchProtocolSettings = async (
+  chainId: number,
+): Promise<ProtocolSettings> => {
+  const result = await client(chainId)
+    .query<{
+      storageConfiguration: (Omit<ProtocolSettings, "updatedAt" | "authorized"> & {
+        updatedAt: string | null;
+      }) | null;
+      authorizedAddresses: { account: string }[];
+    }>(PROTOCOL_SETTINGS_QUERY, {})
+    .toPromise();
+
+  if (result.error) throwSubgraphError(result.error);
+
+  const config = result.data?.storageConfiguration;
+  return {
+    owner: config?.owner ?? null,
+    feeReceiver: config?.feeReceiver ?? null,
+    intermediatedPlatformsOperator: config?.intermediatedPlatformsOperator ?? null,
+    feeSigner: config?.feeSigner ?? null,
+    emergencyPauser: config?.emergencyPauser ?? null,
+    weth: config?.weth ?? null,
+    updatedAt: config?.updatedAt != null ? Number(config.updatedAt) : null,
+    authorized: (result.data?.authorizedAddresses ?? []).map((a) => a.account),
+  };
 };

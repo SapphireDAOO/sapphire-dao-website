@@ -262,6 +262,23 @@ export const STORAGE_CONFIG_QUERY = `
   }
 `;
 
+export const PROTOCOL_SETTINGS_QUERY = `
+  query ProtocolSettings {
+    storageConfiguration(id: "global") {
+      owner
+      feeReceiver
+      intermediatedPlatformsOperator
+      feeSigner
+      emergencyPauser
+      weth
+      updatedAt
+    }
+    authorizedAddresses(where: { authorized: true }) {
+      account
+    }
+  }
+`;
+
 export const ADMIN_TRANSACTIONS_QUERY = `
   query AdminTransactions($first: Int = 5) {
     multiSigTransactions(

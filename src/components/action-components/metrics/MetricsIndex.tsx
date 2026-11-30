@@ -14,6 +14,7 @@ import { UserMetrics } from "./UserMetrics";
 import { RecentTransactions } from "./RecentTransactions";
 import { GasTracker } from "./GasTracker";
 import { SystemHealth } from "./SystemHealth";
+import { ProtocolSettings } from "./ProtocolSettings";
 import { AdminActivity } from "./AdminActivity";
 import { PaidTransactionsPanel } from "./PaidTransactionsPanel";
 import { EscrowTransactionsPanel } from "./EscrowTransactionsPanel";
@@ -203,6 +204,7 @@ export default function MetricsIndex() {
           <div className="space-y-6">
             <GasTracker />
             <SystemHealth />
+            <ProtocolSettings />
           </div>
         </section>
 
