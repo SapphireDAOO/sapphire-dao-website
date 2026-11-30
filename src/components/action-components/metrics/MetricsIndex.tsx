@@ -199,17 +199,16 @@ export default function MetricsIndex() {
           />
         </section>
 
-        <section className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <RecentTransactions />
+        <section className="mt-6 grid grid-cols-1 items-start gap-6 md:grid-cols-2">
           <div className="space-y-6">
+            <RecentTransactions />
             <GasTracker />
             <SystemHealth />
-            <ProtocolSettings />
           </div>
-        </section>
-
-        <section className="mt-6">
-          <AdminActivity />
+          <div className="space-y-6">
+            <ProtocolSettings />
+            <AdminActivity />
+          </div>
         </section>
       </main>
     </div>
