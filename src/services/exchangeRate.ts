@@ -60,7 +60,8 @@ export const fetchUsdPrices = async (
     }
     return prices;
   } catch (error) {
-    console.error("exchange rate lookup failed", error);
+    // A cancelled query isn't a failed lookup.
+    if (!signal?.aborted) console.error("exchange rate lookup failed", error);
     return {};
   }
 };
