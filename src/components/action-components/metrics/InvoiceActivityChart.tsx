@@ -21,6 +21,8 @@ import type { InvoiceActivityPoint } from "@/services/metrics/types";
 
 const WINDOW_DAYS = 7;
 
+const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
+
 const dayLabel = (timestampSeconds: number): string =>
   new Date(timestampSeconds * 1000).toLocaleDateString("en-US", {
     weekday: "short",
@@ -117,7 +119,8 @@ export function InvoiceActivityChart({
                   axisLine={{ stroke: "hsl(var(--border))" }}
                   tickLine={false}
                   allowDecimals={false}
-                  width={32}
+                  tickFormatter={(value: number) => compact.format(value)}
+                  width={40}
                 />
                 <Tooltip
                   cursor={{ stroke: "hsl(var(--border))" }}
