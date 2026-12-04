@@ -23,7 +23,7 @@ export const SegmentedControl = <T extends string>({
   <div
     role="group"
     aria-label={ariaLabel}
-    className="inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-background p-1"
+    className="inline-flex max-w-full gap-1 overflow-x-auto"
   >
     {options.map((option) => {
       const active = option.value === value;
@@ -34,10 +34,10 @@ export const SegmentedControl = <T extends string>({
           aria-pressed={active}
           onClick={() => onChange(option.value)}
           className={cn(
-            "flex h-7 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border px-2.5 text-xs font-medium transition-colors",
+            "flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             active
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground",
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {option.label}
@@ -111,7 +111,7 @@ const TileAmount = ({ value }: { value: string }) => (
   <span
     className={cn(
       "break-all font-mono font-semibold tracking-tight tabular-nums",
-      value.length >= 10 ? "text-base" : "text-xl",
+      value.length >= 10 ? "text-sm" : "text-base",
     )}
   >
     {value}
@@ -154,7 +154,7 @@ export const StatusTiles = ({
               key={group.id}
               type="button"
               onClick={() => onSelect(group.id)}
-              className="border border-border bg-card px-3 py-3.5 text-left shadow-sm outline-none transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="bg-card/40 px-2.5 py-2 text-left text-card-foreground outline-none transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="flex items-start gap-1.5">
@@ -173,10 +173,10 @@ export const StatusTiles = ({
                   {isLoading || !stat ? "–" : stat.count}
                 </span>
               </div>
-              <div className="mt-3 flex min-h-7 flex-wrap items-baseline gap-x-1.5">
+              <div className="mt-1.5 flex min-h-6 flex-wrap items-baseline gap-x-1">
                 {isAll ? (
                   <>
-                    <span className="font-mono text-xl font-semibold tracking-tight tabular-nums">
+                    <span className="font-mono text-base font-semibold tracking-tight tabular-nums">
                       {isLoading || !stat ? "—" : stat.count}
                     </span>
                     <span className="text-xs font-medium text-muted-foreground">

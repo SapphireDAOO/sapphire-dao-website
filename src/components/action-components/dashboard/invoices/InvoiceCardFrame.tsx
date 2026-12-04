@@ -21,7 +21,7 @@ export const StatusPill = ({
 }) => (
   <span
     className={cn(
-      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider",
+      "inline-flex items-center gap-1.5 whitespace-nowrap border px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider",
       TONE_PILL[tone],
     )}
   >
@@ -59,15 +59,15 @@ export const InvoiceCardFrame = ({
 }) => (
   <article
     className={cn(
-      "flex flex-col border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md",
-      expanded ? "border-primary/25" : "border-border",
+      "flex flex-col text-card-foreground transition-colors",
+      expanded ? "bg-card/70" : "bg-card/40 hover:bg-card/60",
     )}
   >
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      className="flex items-start justify-between gap-3 p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:p-5"
+      className="flex flex-col items-stretch gap-3 p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:flex-row sm:items-start sm:justify-between sm:p-5"
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +83,7 @@ export const InvoiceCardFrame = ({
           <p className="mt-2 text-xs text-muted-foreground">{date}</p>
         )}
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
+      <div className="flex shrink-0 items-baseline gap-2 sm:flex-col sm:items-end sm:gap-1">
         <div className="flex items-baseline gap-1 font-mono text-lg font-semibold tabular-nums">
           {amount}
           <span className="text-xs font-normal text-muted-foreground">
@@ -95,7 +95,7 @@ export const InvoiceCardFrame = ({
         )}
         <ChevronDown
           className={cn(
-            "mt-1 size-4 text-muted-foreground transition-transform",
+            "ml-auto size-4 self-center text-muted-foreground transition-transform sm:ml-0 sm:mt-1 sm:self-end",
             expanded && "rotate-180",
           )}
           aria-hidden="true"
@@ -106,13 +106,13 @@ export const InvoiceCardFrame = ({
     {strip && <div className="px-4 pb-4 sm:px-5 sm:pb-5">{strip}</div>}
 
     {actions && (
-      <div className="flex flex-wrap items-start justify-end gap-2 border-t border-border px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-start justify-end gap-2 px-4 pb-4 sm:px-5 sm:pb-5">
         {actions}
       </div>
     )}
 
     {expanded && (
-      <div className="space-y-4 border-t border-border px-4 py-4 text-sm sm:px-5">
+      <div className="space-y-4 px-4 pb-5 pt-1 text-sm sm:px-5">
         {children}
       </div>
     )}
@@ -131,8 +131,8 @@ export const Countdown = ({
 };
 
 const STRIP_TONE: Record<"warning" | "muted", string> = {
-  warning: "border-warning/30 bg-warning/10 text-warning-foreground",
-  muted: "border-border bg-muted text-muted-foreground",
+  warning: "border-warning/30 bg-warning/[0.06] text-warning-foreground",
+  muted: "border-border bg-muted/40 text-muted-foreground",
 };
 
 export const CountdownStrip = ({
@@ -148,7 +148,7 @@ export const CountdownStrip = ({
 }) => (
   <div
     className={cn(
-      "flex items-center justify-between gap-3 rounded-full border px-3.5 py-2 text-xs",
+      "flex items-center justify-between gap-3 border px-3.5 py-2 text-xs",
       STRIP_TONE[tone],
     )}
   >
@@ -166,7 +166,7 @@ export const CountdownStrip = ({
 );
 
 export const DetailRows = ({ children }: { children: React.ReactNode }) => (
-  <dl className="divide-y divide-border">{children}</dl>
+  <dl className="flex flex-col gap-1">{children}</dl>
 );
 
 export const DetailRow = ({
@@ -176,7 +176,7 @@ export const DetailRow = ({
   label: string;
   children: React.ReactNode;
 }) => (
-  <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0">
+  <div className="flex items-center justify-between gap-4 py-2">
     <dt className="text-muted-foreground">{label}</dt>
     <dd className="min-w-0 text-right font-mono text-[13px]">{children}</dd>
   </div>

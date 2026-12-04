@@ -23,7 +23,7 @@ import {
 } from "@/context/contract-context";
 import ConnectWalletButton from "@/components/wallet/ConnectWalletButton";
 import { formatEther, parseEther, parseUnits } from "viem";
-import { Copy, Loader2, Plus, QrCode } from "lucide-react";
+import { Copy, Loader2, QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -270,9 +270,8 @@ export default function CreateInvoiceDialog() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 gap-1.5 rounded-none border-primary bg-transparent text-primary hover:bg-primary/5 hover:text-primary"
+            className="h-9 shrink-0 rounded-none border-primary bg-transparent px-3 text-xs font-medium text-primary hover:bg-primary/5 hover:text-primary"
           >
-            <Plus className="size-4" aria-hidden="true" />
             Request payment
           </Button>
         </DialogTrigger>

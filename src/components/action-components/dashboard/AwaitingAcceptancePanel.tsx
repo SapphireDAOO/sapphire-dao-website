@@ -21,9 +21,9 @@ export default function AwaitingAcceptancePanel({
   return (
     <section
       aria-labelledby="awaiting-acceptance-title"
-      className="border border-border bg-card shadow-sm"
+      className="bg-card/40"
     >
-      <header className="border-b border-border px-4 py-3">
+      <header className="px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <span
@@ -55,11 +55,11 @@ export default function AwaitingAcceptancePanel({
             : "Nothing is waiting to be accepted. Paid invoices show here until the seller accepts or rejects them."}
         </p>
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="flex flex-col gap-1 px-2 pb-2">
           {invoices.map((invoice) => (
             <li
               key={`${invoice.invoiceId.toString()}-${invoice.type}`}
-              className="space-y-2.5 px-4 py-3"
+              className="space-y-2.5 bg-background px-3 py-3"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-mono text-xs text-muted-foreground">

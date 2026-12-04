@@ -178,7 +178,7 @@ export function NotesThread({
     return (
       <div
         key={note.id}
-        className="rounded-lg border border-border bg-background px-3.5 py-3"
+        className="bg-background px-3 py-2.5"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -278,12 +278,12 @@ export function NotesThread({
                 the key was re-registered.
               </p>
             ) : (
-              <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
+              <p className="bg-background px-3 py-4 text-center text-xs text-muted-foreground">
                 No notes on this invoice yet.
               </p>
             )
           ) : !isUnlocked ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border p-3">
+            <div className="flex flex-wrap items-center gap-2 bg-background p-3">
               <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <p className="min-w-0 flex-1 text-[11px] text-muted-foreground">
                 {notes.length} {notes.length === 1 ? "note is" : "notes are"}{" "}
@@ -359,7 +359,7 @@ export function NotesThread({
 
       {isComposerOpen && !noteBlockReason && (
         <div
-          className="space-y-2 rounded-lg border border-border bg-background p-3"
+          className="space-y-2 bg-background p-3"
           onClick={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
         >

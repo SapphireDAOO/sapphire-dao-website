@@ -34,14 +34,14 @@ export const DIRECT_GROUPS: StatusGroup[] = [
   {
     id: "awaiting-payment",
     label: "Awaiting payment",
-    tone: "primary",
+    tone: "warning",
     statuses: ["AWAITING PAYMENT"],
     description: "Created and waiting for the buyer to pay.",
   },
   {
     id: "in-escrow",
     label: "In escrow",
-    tone: "success",
+    tone: "primary",
     statuses: ["ACCEPTED"],
     description:
       "Accepted by the seller. The funds are held in escrow until the release time, then paid out to the seller.",
@@ -49,7 +49,7 @@ export const DIRECT_GROUPS: StatusGroup[] = [
   {
     id: "released",
     label: "Released",
-    tone: "success",
+    tone: "primary",
     statuses: ["RELEASED"],
     description: "Paid out of escrow to the seller.",
   },
@@ -81,14 +81,14 @@ export const INTERMEDIATED_GROUPS: StatusGroup[] = [
   {
     id: "awaiting-payment",
     label: "Awaiting payment",
-    tone: "primary",
+    tone: "warning",
     statuses: ["AWAITING PAYMENT"],
     description: "Created and waiting for the buyer to pay.",
   },
   {
     id: "in-escrow",
     label: "In escrow",
-    tone: "success",
+    tone: "primary",
     statuses: [
       "PAID",
       "DISPUTE RESOLVED",
@@ -109,7 +109,7 @@ export const INTERMEDIATED_GROUPS: StatusGroup[] = [
   {
     id: "released",
     label: "Released",
-    tone: "success",
+    tone: "primary",
     statuses: ["RELEASED"],
     description: "Paid out of escrow to the seller.",
   },
@@ -154,24 +154,24 @@ export const matchesGroup = (group: StatusGroup, status?: string | null) =>
 type StatusLook = { label: string; tone: StatusTone };
 
 const DIRECT_STATUS_LOOK: Record<string, StatusLook> = {
-  "AWAITING PAYMENT": { label: "Awaiting payment", tone: "primary" },
+  "AWAITING PAYMENT": { label: "Awaiting payment", tone: "warning" },
   PAID: { label: "Awaiting acceptance", tone: "warning" },
-  ACCEPTED: { label: "In escrow", tone: "success" },
-  RELEASED: { label: "Released", tone: "success" },
+  ACCEPTED: { label: "In escrow", tone: "primary" },
+  RELEASED: { label: "Released", tone: "primary" },
   REFUNDED: { label: "Refunded", tone: "info" },
   CANCELED: { label: "Cancelled", tone: "destructive" },
   EXPIRED: { label: "Expired", tone: "muted" },
 };
 
 const INTERMEDIATED_STATUS_LOOK: Record<string, StatusLook> = {
-  "AWAITING PAYMENT": { label: "Awaiting payment", tone: "primary" },
-  PAID: { label: "In escrow", tone: "success" },
+  "AWAITING PAYMENT": { label: "Awaiting payment", tone: "warning" },
+  PAID: { label: "In escrow", tone: "primary" },
   DISPUTED: { label: "In dispute", tone: "destructive" },
   "DISPUTE RESOLVED": { label: "Dispute resolved", tone: "warning" },
   "DISPUTE DISMISSED": { label: "Dispute dismissed", tone: "warning" },
   "DISPUTE EXPIRED": { label: "Dispute expired", tone: "warning" },
   "DISPUTE SETTLED": { label: "Settled", tone: "info" },
-  RELEASED: { label: "Released", tone: "success" },
+  RELEASED: { label: "Released", tone: "primary" },
   REFUNDED: { label: "Refunded", tone: "info" },
   CANCELED: { label: "Cancelled", tone: "destructive" },
 };
@@ -195,10 +195,10 @@ export const TONE_DOT: Record<StatusTone, string> = {
 };
 
 export const TONE_PILL: Record<StatusTone, string> = {
-  primary: "border-primary/30 bg-primary/10 text-primary",
-  success: "border-success/30 bg-success/10 text-success-foreground",
-  warning: "border-warning/30 bg-warning/10 text-warning-foreground",
-  info: "border-info/30 bg-info/10 text-info-foreground",
-  destructive: "border-destructive/30 bg-destructive/10 text-destructive",
-  muted: "border-border bg-muted text-muted-foreground",
+  primary: "border-primary/30 bg-primary/[0.03] text-primary",
+  success: "border-success/30 bg-success/[0.03] text-success-foreground",
+  warning: "border-warning/30 bg-warning/[0.03] text-warning-foreground",
+  info: "border-info/30 bg-info/[0.03] text-info-foreground",
+  destructive: "border-destructive/30 bg-destructive/[0.03] text-destructive",
+  muted: "border-border bg-muted/40 text-muted-foreground",
 };
