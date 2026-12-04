@@ -255,40 +255,57 @@ export const invoiceOwnerQuery = `query Invoice($id: ID!) {
   }
 }`;
 
-// Just enough per invoice to count and sum by status.
+// Just enough per invoice to count and sum by status. Pages by id,
+// since The Graph caps `skip` at 5000.
 export const userInvoiceTotalsQuery = `
   query UserInvoiceTotals(
     $address: String!
     $first: Int!
-    $sellerSkip: Int!
-    $buyerSkip: Int!
+    $sellerAfter: String!
+    $buyerAfter: String!
     $includeOwned: Boolean!
     $includePaid: Boolean!
     $includeIssued: Boolean!
     $includeReceived: Boolean!
   ) {
     user(id: $address) {
-      ownedSimpleInvoices(first: $first, skip: $sellerSkip, orderBy: id)
+      ownedSimpleInvoices(
+        first: $first
+        orderBy: id
+        where: { id_gt: $sellerAfter }
+      )
         @include(if: $includeOwned) {
         id
         state
         price
         expiresAt
       }
-      paidSimpleInvoices(first: $first, skip: $buyerSkip, orderBy: id)
+      paidSimpleInvoices(
+        first: $first
+        orderBy: id
+        where: { id_gt: $buyerAfter }
+      )
         @include(if: $includePaid) {
         id
         state
         price
         expiresAt
       }
-      issuedAdvancedInvoices(first: $first, skip: $sellerSkip, orderBy: id)
+      issuedAdvancedInvoices(
+        first: $first
+        orderBy: id
+        where: { id_gt: $sellerAfter }
+      )
         @include(if: $includeIssued) {
         id
         state
         price
       }
-      receivedAdvancedInvoices(first: $first, skip: $buyerSkip, orderBy: id)
+      receivedAdvancedInvoices(
+        first: $first
+        orderBy: id
+        where: { id_gt: $buyerAfter }
+      )
         @include(if: $includeReceived) {
         id
         state

@@ -42,19 +42,19 @@ const fetchPage = async (
   chainId: number,
   address: string,
   isIntermediated: boolean,
-  sellerSkip: number | null,
-  buyerSkip: number | null,
+  sellerAfter: string | null,
+  buyerAfter: string | null,
 ): Promise<{ seller: RawRow[]; buyer: RawRow[] }> => {
   const { data, error } = await client(chainId)
     .query<TotalsData>(userInvoiceTotalsQuery, {
       address,
       first: TOTALS_PAGE_SIZE,
-      sellerSkip: sellerSkip ?? 0,
-      buyerSkip: buyerSkip ?? 0,
-      includeOwned: !isIntermediated && sellerSkip !== null,
-      includePaid: !isIntermediated && buyerSkip !== null,
-      includeIssued: isIntermediated && sellerSkip !== null,
-      includeReceived: isIntermediated && buyerSkip !== null,
+      sellerAfter: sellerAfter ?? "",
+      buyerAfter: buyerAfter ?? "",
+      includeOwned: !isIntermediated && sellerAfter !== null,
+      includePaid: !isIntermediated && buyerAfter !== null,
+      includeIssued: isIntermediated && sellerAfter !== null,
+      includeReceived: isIntermediated && buyerAfter !== null,
     })
     .toPromise();
   if (error) throw error;
@@ -72,8 +72,9 @@ const fetchPage = async (
   };
 };
 
-const nextSkip = (skip: number, received: number) =>
-  received === TOTALS_PAGE_SIZE ? skip + TOTALS_PAGE_SIZE : null;
+// The id to continue after, or null once a page comes back short.
+const nextCursor = (page: RawRow[]) =>
+  page.length === TOTALS_PAGE_SIZE ? page[page.length - 1].id : null;
 
 export const invoiceTotalsQuery = (
   chainId: number,
@@ -88,24 +89,24 @@ export const invoiceTotalsQuery = (
   ] as const,
   queryFn: async () => {
     const rows: InvoiceTotalsRow[] = [];
-    let sellerSkip: number | null = 0;
-    let buyerSkip: number | null = 0;
+    let sellerAfter: string | null = "";
+    let buyerAfter: string | null = "";
 
-    while (sellerSkip !== null || buyerSkip !== null) {
+    while (sellerAfter !== null || buyerAfter !== null) {
       const page = await fetchPage(
         chainId,
         address!.toLowerCase(),
         isIntermediated,
-        sellerSkip,
-        buyerSkip,
+        sellerAfter,
+        buyerAfter,
       );
-      if (sellerSkip !== null) {
+      if (sellerAfter !== null) {
         rows.push(...toRows(page.seller, "seller"));
-        sellerSkip = nextSkip(sellerSkip, page.seller.length);
+        sellerAfter = nextCursor(page.seller);
       }
-      if (buyerSkip !== null) {
+      if (buyerAfter !== null) {
         rows.push(...toRows(page.buyer, "buyer"));
-        buyerSkip = nextSkip(buyerSkip, page.buyer.length);
+        buyerAfter = nextCursor(page.buyer);
       }
     }
 
