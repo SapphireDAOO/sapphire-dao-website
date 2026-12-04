@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BrandMark from "@/components/BrandMark";
+import { NAVBAR_ACTIONS_ID } from "@/lib/navbarSlot";
 import ConnectWalletButton from "@/components/wallet/ConnectWalletButton";
 import {
   DropdownMenu,
@@ -242,14 +243,16 @@ const Navbar = () => {
   return (
     <>
       <nav className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
-        <div className="flex h-16 items-center justify-between gap-2 px-4 sm:px-8">
+        <div className="flex min-h-16 flex-wrap items-center gap-2 px-4 py-3 sm:flex-nowrap sm:gap-3 sm:px-8 sm:py-0">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5"
+            className="mr-auto flex shrink-0 items-center gap-2.5"
             aria-label="Go to home"
           >
             <BrandMark />
           </Link>
+
+          <div id={NAVBAR_ACTIONS_ID} className="contents" />
 
           <div className="flex min-w-0 items-center gap-0.5 sm:gap-2">
             {isSignedIn && (isAdminSection ? (

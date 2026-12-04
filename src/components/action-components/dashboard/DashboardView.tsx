@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { LayoutGrid, List, Search } from "lucide-react";
+import { NAVBAR_ACTIONS_ID } from "@/lib/navbarSlot";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -26,9 +29,9 @@ const SearchField = ({
   value: string;
   onChange: (value: string) => void;
 }) => (
-  <label className="relative block w-full">
+  <label className="relative block min-w-0 flex-1">
     <Search
-      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+      className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
       aria-hidden="true"
     />
     <input
@@ -37,13 +40,46 @@ const SearchField = ({
       onChange={(e) => onChange(e.target.value)}
       placeholder="Search invoices"
       aria-label="Search invoices by id, address or transaction"
-      className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/10 md:h-11"
+      className="h-9 w-full rounded-[0.75rem] border border-border bg-background pl-8 pr-2 text-xs outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/10"
     />
   </label>
 );
 
+const ViewToggle = ({
+  value,
+  onChange,
+}: {
+  value: ViewMode;
+  onChange: (view: ViewMode) => void;
+}) => (
+  <div className="flex items-center gap-1" role="group" aria-label="Invoice display">
+    {(
+      [
+        ["cards", "Card view", LayoutGrid],
+        ["list", "List view", List],
+      ] as const
+    ).map(([mode, label, Icon]) => (
+      <button
+        key={mode}
+        type="button"
+        aria-label={label}
+        aria-pressed={value === mode}
+        onClick={() => onChange(mode)}
+        className={cn(
+          "flex size-9 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          value === mode
+            ? "bg-primary/10 text-primary"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+      </button>
+    ))}
+  </div>
+);
+
 const ListMessage = ({ children }: { children: React.ReactNode }) => (
-  <div className="col-span-full border border-dashed border-border bg-card/60 px-4 py-12 text-center text-sm text-muted-foreground">
+  <div className="col-span-full bg-card/40 px-4 py-12 text-center text-sm text-muted-foreground">
     {children}
   </div>
 );
@@ -109,6 +145,22 @@ export default function DashboardView({
   onPrev: () => void;
   onNext: () => void;
 }) {
+  // The toolbar sits in the app's top bar, beside the logo, when there is one.
+  const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setToolbarSlot(document.getElementById(NAVBAR_ACTIONS_ID));
+  }, []);
+
+  const toolbar = (
+    <>
+      <div className="order-last flex w-full items-center gap-2 sm:order-none sm:w-auto sm:flex-1 sm:gap-3">
+        <SearchField value={query} onChange={onQuery} />
+        <ViewToggle value={view} onChange={onView} />
+      </div>
+      {primaryAction}
+    </>
+  );
+
   const description = selectedGroup.description ? (
     <p className="text-xs leading-5 text-muted-foreground" aria-live="polite">
       {selectedGroup.description}
@@ -119,16 +171,17 @@ export default function DashboardView({
     <TooltipProvider delayDuration={150}>
       <div className="flex-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(15rem,25%)]">
         <div className="min-w-0 px-4 pb-10 pt-5 sm:px-8 md:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {kindSwitch}
-            {primaryAction}
-          </div>
+          {toolbarSlot ? (
+            createPortal(toolbar, toolbarSlot)
+          ) : (
+            <div className="mb-4 flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-3">
+              {toolbar}
+            </div>
+          )}
+
+          <div>{kindSwitch}</div>
 
           {notice}
-
-          <div className="mt-4 md:hidden">
-            <SearchField value={query} onChange={onQuery} />
-          </div>
 
           <div className="mt-6 md:mt-8">
             <StatusHero
@@ -153,7 +206,7 @@ export default function DashboardView({
             />
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-4">
             <SegmentedControl<RoleTab>
               ariaLabel="Whose invoices"
               value={roleTab}
@@ -167,31 +220,6 @@ export default function DashboardView({
                 {
                   value: "buyer",
                   label: isIntermediated ? "Received" : "Paid by me",
-                },
-              ]}
-            />
-            <SegmentedControl<ViewMode>
-              ariaLabel="Invoice display"
-              value={view}
-              onChange={onView}
-              options={[
-                {
-                  value: "cards",
-                  label: (
-                    <>
-                      <LayoutGrid className="size-3.5" aria-hidden="true" />
-                      Cards
-                    </>
-                  ),
-                },
-                {
-                  value: "list",
-                  label: (
-                    <>
-                      <List className="size-3.5" aria-hidden="true" />
-                      List
-                    </>
-                  ),
                 },
               ]}
             />
@@ -253,9 +281,8 @@ export default function DashboardView({
           />
         </div>
 
-        <aside className="hidden border-l border-border md:block md:px-4 md:py-8 lg:px-7">
-          <div className="sticky top-8 flex flex-col gap-5">
-            <SearchField value={query} onChange={onQuery} />
+        <aside className="hidden md:block md:px-4 md:py-6 lg:px-7">
+          <div className="sticky top-24 flex flex-col gap-5">
             {sidePanel}
             {description}
           </div>
@@ -263,7 +290,7 @@ export default function DashboardView({
       </div>
 
       {description && (
-        <div className="sticky bottom-0 z-30 border-t border-border bg-background/95 px-4 py-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur sm:px-8 md:hidden">
+        <div className="sticky bottom-0 z-30 bg-background/95 px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur sm:px-8 md:hidden">
           {description}
         </div>
       )}
