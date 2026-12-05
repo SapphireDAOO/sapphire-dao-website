@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import {
-  useConfig,
-  useConnection,
-  useDisconnect,
-  useSwitchChain,
-} from "wagmi";
+import { useConfig, useConnection, useDisconnect, useSwitchChain } from "wagmi";
 import { ChevronDown, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +19,14 @@ import { formatAddress } from "@/lib/formatUtils";
 import { cn } from "@/lib/utils";
 
 /** Connects a wallet, or shows the connected one with its network and actions. */
-const ConnectWalletButton = ({ className }: { className?: string }) => {
+const ConnectWalletButton = ({
+  className,
+  compact = false,
+}: {
+  className?: string;
+  /** On a phone, shows only the wallet icon and network dot. */
+  compact?: boolean;
+}) => {
   const { address, chain, isConnected } = useConnection();
   const [network] = useConfig().chains;
   const { openConnectModal } = useConnectWalletModal();
@@ -51,7 +53,12 @@ const ConnectWalletButton = ({ className }: { className?: string }) => {
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className={cn("gap-2 bg-background px-1.5 pr-2.5", className)}
+          aria-label={`Wallet ${address}`}
+          className={cn(
+            "gap-2 bg-background px-1.5 pr-2.5",
+            compact && "gap-1 pr-1.5 sm:gap-2 sm:pr-2.5",
+            className,
+          )}
         >
           <span className="relative grid size-6 place-items-center bg-primary/10 text-primary">
             <Wallet className="size-3.5" aria-hidden />
@@ -63,7 +70,11 @@ const ConnectWalletButton = ({ className }: { className?: string }) => {
               )}
             />
           </span>
-          <span className="font-mono text-xs">{formatAddress(address)}</span>
+          <span
+            className={cn("font-mono text-xs", compact && "hidden sm:inline")}
+          >
+            {formatAddress(address)}
+          </span>
           <ChevronDown className="h-4 w-4 opacity-60" />
         </Button>
       </DropdownMenuTrigger>

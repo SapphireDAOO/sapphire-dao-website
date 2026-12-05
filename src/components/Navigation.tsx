@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Coins,
   FileText,
+  Shield,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAdminAccess } from "@/hooks/useAdminAccess";
 import { useSignIn } from "@/components/SignInProvider";
+import { useNavbarSearchOpen } from "@/hooks/useNavbarSearchOpen";
 
 const ADMIN_LINKS = [
   {
@@ -70,9 +72,7 @@ const NavLink = ({
     className={cn(
       "relative px-3 py-2 text-xs font-medium uppercase tracking-wider transition-colors duration-200",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-      active
-        ? "text-primary"
-        : "text-muted-foreground hover:text-foreground",
+      active ? "text-primary" : "text-muted-foreground hover:text-foreground",
     )}
   >
     {label}
@@ -92,7 +92,7 @@ const AdminMenu = ({
   links,
 }: {
   activePath: string;
-  links: typeof ADMIN_LINKS[number][];
+  links: (typeof ADMIN_LINKS)[number][];
 }) => {
   const active = links.some((link) => link.path === activePath);
   const [open, setOpen] = useState(false);
@@ -145,7 +145,7 @@ const AdminMenu = ({
         onPointerEnter={handleEnter}
         onPointerLeave={handleLeave}
         className={cn(
-          "group relative flex items-center gap-1.5 px-3 py-2 text-xs font-medium uppercase tracking-wider transition-colors duration-200",
+          "group relative flex shrink-0 items-center gap-1 px-2 py-2 text-xs sm:gap-1.5 sm:px-3 font-medium uppercase tracking-wider transition-colors duration-200",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
           "data-[state=open]:text-foreground",
           active
@@ -153,7 +153,8 @@ const AdminMenu = ({
             : "text-muted-foreground hover:text-foreground",
         )}
       >
-        Admin
+        <Shield className="size-4 sm:hidden" aria-hidden />
+        <span className="hidden sm:inline">Admin</span>
         <ChevronDown
           className="h-3 w-3 transition-transform duration-200 group-data-[state=open]:rotate-180"
           aria-hidden
@@ -209,7 +210,9 @@ const AdminMenu = ({
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-sm font-medium leading-none">{label}</span>
+                  <span className="text-sm font-medium leading-none">
+                    {label}
+                  </span>
                   <span className="text-xs leading-snug text-muted-foreground">
                     {description}
                   </span>
@@ -245,39 +248,42 @@ const Navbar = () => {
   }, [canAccessAdmin, canAccessGovernance]);
 
   const isAdminSection = ADMIN_LINKS.some((link) => link.path === path);
+  const searchOpen = useNavbarSearchOpen();
 
   return (
-    <>
-      <nav className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
-        <div className="flex min-h-16 flex-wrap items-center gap-2 px-4 py-3 sm:flex-nowrap sm:gap-3 sm:px-8 sm:py-0">
-          <Link
-            href="/"
-            className="mr-auto flex shrink-0 items-center gap-2.5"
-            aria-label="Go to home"
-          >
-            <BrandMark />
-          </Link>
+    <nav className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
+      <div className="flex h-16 items-center gap-1.5 px-4 sm:gap-3 sm:px-8">
+        <Link
+          href="/"
+          className="mr-auto flex shrink-0 items-center gap-2.5"
+          aria-label="Go to home"
+        >
+          <BrandMark />
+        </Link>
 
-          <div id={NAVBAR_ACTIONS_ID} className="contents" />
+        <div id={NAVBAR_ACTIONS_ID} className="contents" />
 
-          <div className="flex min-w-0 items-center gap-0.5 sm:gap-2">
-            {isSignedIn && isAdminSection && (
-              <NavLink
-                label="Dashboard"
-                ariaLabel="Return to dashboard"
-                href="/dashboard"
-              />
-            )}
-            {isSignedIn && adminLinks.length > 0 && (
-              <AdminMenu activePath={path} links={adminLinks} />
-            )}
-            <div className="ml-1 sm:ml-2">
-              <ConnectWalletButton className="h-9" />
-            </div>
-          </div>
+        {/* An open search takes the whole bar beside the logo. */}
+        <div
+          className={cn(
+            "flex shrink-0 items-center gap-0.5 sm:gap-2",
+            searchOpen && "hidden",
+          )}
+        >
+          {isSignedIn && isAdminSection && (
+            <NavLink
+              label="Dashboard"
+              ariaLabel="Return to dashboard"
+              href="/dashboard"
+            />
+          )}
+          {isSignedIn && adminLinks.length > 0 && (
+            <AdminMenu activePath={path} links={adminLinks} />
+          )}
+          <ConnectWalletButton className="h-9" compact />
         </div>
-      </nav>
-    </>
+      </div>
+    </nav>
   );
 };
 

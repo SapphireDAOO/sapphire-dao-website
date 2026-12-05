@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { LayoutGrid, List, Search } from "lucide-react";
-import { NAVBAR_ACTIONS_ID } from "@/lib/navbarSlot";
+import { LayoutGrid, List, Search, X } from "lucide-react";
+import { NAVBAR_ACTIONS_ID, setNavbarSearchOpen } from "@/lib/navbarSlot";
+import { useNavbarSearchOpen } from "@/hooks/useNavbarSearchOpen";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -22,28 +23,80 @@ import type { StatusGroup } from "./statusGroups";
 export type RoleTab = "all" | "seller" | "buyer";
 export type ViewMode = "cards" | "list";
 
+/**
+ * A magnifier that opens into a field filling the bar beside the logo.
+ * Leaving the field folds it back and keeps the query; Escape or ✕ clears it.
+ */
 const SearchField = ({
   value,
   onChange,
 }: {
   value: string;
   onChange: (value: string) => void;
-}) => (
-  <label className="relative block min-w-0 flex-1">
-    <Search
-      className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-      aria-hidden="true"
-    />
-    <input
-      type="search"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder="Search invoices"
-      aria-label="Search invoices by id, address or transaction"
-      className="h-9 w-full rounded-[0.75rem] border border-border bg-background pl-8 pr-2 text-xs outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/10"
-    />
-  </label>
-);
+}) => {
+  const open = useNavbarSearchOpen();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+  useEffect(() => () => setNavbarSearchOpen(false), []);
+
+  const clear = () => {
+    onChange("");
+    setNavbarSearchOpen(false);
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        aria-label={value ? `Search invoices: ${value}` : "Search invoices"}
+        onClick={() => setNavbarSearchOpen(true)}
+        className={cn(
+          "relative flex size-9 shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          value
+            ? "bg-primary/10 text-primary"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        <Search className="size-4" aria-hidden="true" />
+      </button>
+    );
+  }
+
+  return (
+    <label className="relative flex min-w-0 flex-1 items-center">
+      <Search
+        className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <input
+        ref={inputRef}
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") clear();
+        }}
+        onBlur={() => setNavbarSearchOpen(false)}
+        placeholder="Search invoices"
+        aria-label="Search invoices by id, address or transaction"
+        className="h-9 w-full rounded-[0.75rem] border border-border bg-background pl-8 pr-9 text-xs outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/10 [&::-webkit-search-cancel-button]:hidden"
+      />
+      <button
+        type="button"
+        aria-label="Clear and close search"
+        // Keeps focus in the field, so its blur doesn't close it first.
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={clear}
+        className="absolute right-1 flex size-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <X className="size-4" aria-hidden="true" />
+      </button>
+    </label>
+  );
+};
 
 const ViewToggle = ({
   value,
@@ -52,7 +105,12 @@ const ViewToggle = ({
   value: ViewMode;
   onChange: (view: ViewMode) => void;
 }) => (
-  <div className="flex items-center gap-1" role="group" aria-label="Invoice display">
+  // Phones always get cards, so the bar fits on one line.
+  <div
+    className="hidden items-center gap-1 sm:flex"
+    role="group"
+    aria-label="Invoice display"
+  >
     {(
       [
         ["cards", "Card view", LayoutGrid],
@@ -151,14 +209,26 @@ export default function DashboardView({
     setToolbarSlot(document.getElementById(NAVBAR_ACTIONS_ID));
   }, []);
 
+  const searchOpen = useNavbarSearchOpen();
   const toolbar = (
-    <>
-      <div className="order-last flex w-full items-center gap-2 sm:order-none sm:w-auto sm:flex-1 sm:gap-3">
-        <SearchField value={query} onChange={onQuery} />
+    <div
+      className={cn(
+        "flex min-w-0 items-center gap-1.5 sm:gap-3",
+        searchOpen && "flex-1",
+      )}
+    >
+      <SearchField value={query} onChange={onQuery} />
+      {/* Hidden rather than unmounted, so an open form keeps its input. */}
+      <div
+        className={cn(
+          "flex items-center gap-1.5 sm:gap-3",
+          searchOpen && "hidden",
+        )}
+      >
         <ViewToggle value={view} onChange={onView} />
+        {primaryAction}
       </div>
-      {primaryAction}
-    </>
+    </div>
   );
 
   const description = selectedGroup.description ? (
@@ -174,9 +244,7 @@ export default function DashboardView({
           {toolbarSlot ? (
             createPortal(toolbar, toolbarSlot)
           ) : (
-            <div className="mb-4 flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-3">
-              {toolbar}
-            </div>
+            <div className="mb-4 flex items-center justify-end">{toolbar}</div>
           )}
 
           <div>{kindSwitch}</div>
