@@ -1,5 +1,6 @@
 import type { Config } from "wagmi";
 import { reconnect } from "wagmi/actions";
+import { peekRememberedAccount } from "@/lib/rememberedAccount";
 
 // A stalled wallet shouldn't keep the page waiting past this.
 const SETTLE_AFTER_MS = 8_000;
@@ -35,7 +36,31 @@ export const reconnectRecentWallet = async (config: Config) => {
       (connector) =>
         connector.id === recentId || (framed && connector.id === "safe"),
     );
-    if (connectors.length) await reconnect(config, { connectors });
+    if (!connectors.length) return;
+
+    // The last address shows at once, as wagmi's "reconnecting" state, while a
+    // wallet app's relay restores the session. A failed reconnect clears it.
+    const remembered = peekRememberedAccount();
+    const connector = connectors.find(
+      (candidate) => candidate.id === remembered?.connectorId,
+    );
+    if (remembered && connector) {
+      config.setState((state) => ({
+        ...state,
+        current: connector.uid,
+        connections: new Map([
+          [
+            connector.uid,
+            {
+              accounts: [remembered.address],
+              chainId: remembered.chainId,
+              connector,
+            },
+          ],
+        ]),
+      }));
+    }
+    await reconnect(config, { connectors });
   } catch {
     // Nothing to restore; the user connects again.
   } finally {

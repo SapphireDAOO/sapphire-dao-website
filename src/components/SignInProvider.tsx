@@ -104,6 +104,8 @@ const SignInProvider = ({
 
   const awaitingWallet =
     accountStatus === "connecting" || accountStatus === "reconnecting";
+  // A remembered address can show while its wallet reconnects; signing waits.
+  const walletReady = accountStatus === "connected";
   const [waitedLong, setWaitedLong] = useState(false);
   useEffect(() => {
     setWaitedLong(false);
@@ -179,14 +181,15 @@ const SignInProvider = ({
   );
 
   useEffect(() => {
-    if (!promptOnConnect || !canSignIn || !address || !chainId) return;
+    if (!promptOnConnect || !walletReady || !canSignIn || !address || !chainId)
+      return;
     // There the gate's Sign in button starts it instead.
     if (signsInAnotherApp()) return;
     const key = address.toLowerCase();
     if (prompted.has(key) || readSession(address)) return;
     prompted.add(key);
     promptSignIn(address, chainId);
-  }, [address, canSignIn, chainId, promptOnConnect, promptSignIn]);
+  }, [address, canSignIn, chainId, promptOnConnect, promptSignIn, walletReady]);
 
   const signInNow = useCallback(() => {
     if (canSignIn && address && chainId) promptSignIn(address, chainId);
@@ -228,7 +231,12 @@ const SignInProvider = ({
   );
 
   let status: SignInStatus;
-  if (!mounted || !reconnectSettled) {
+  if (!mounted) {
+    status = "connecting";
+  } else if (accountStatus === "reconnecting" && accountKey && session) {
+    // Already signed in on this device: show the app while the wallet catches up.
+    status = "signedIn";
+  } else if (!reconnectSettled) {
     status = "connecting";
   } else if (awaitingWallet) {
     status = waitedLong ? "walletPending" : "connecting";

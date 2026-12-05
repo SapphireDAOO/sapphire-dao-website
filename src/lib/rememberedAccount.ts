@@ -2,8 +2,17 @@ import type { Address, Chain } from "viem";
 import { deserialize } from "wagmi";
 import { BASE_SEPOLIA } from "@/constants";
 
-type RememberedAccount = { address: Address; chainId: number };
-type StoredConnection = { accounts?: readonly Address[]; chainId?: number };
+type RememberedAccount = {
+  address: Address;
+  chainId: number;
+  /** The wallet it was connected through, as wagmi names its connector. */
+  connectorId?: string;
+};
+type StoredConnection = {
+  accounts?: readonly Address[];
+  chainId?: number;
+  connector?: { id?: string };
+};
 type StoredState = {
   state?: {
     current?: string | null;
@@ -15,6 +24,11 @@ type StoredState = {
 const WAGMI_STORE = "wagmi.store";
 
 let remembered: RememberedAccount | null = null;
+// Kept for the reconnect; `remembered` is handed out once to the prefetch.
+let snapshot: RememberedAccount | null = null;
+
+/** The account wagmi last connected, without using it up. */
+export const peekRememberedAccount = () => snapshot;
 
 /**
  * Snapshots the account wagmi last connected. Call it before createConfig:
@@ -32,7 +46,12 @@ export const captureRememberedAccount = (chains: readonly Chain[]) => {
     const address = connection?.accounts?.[0];
     if (!address) return;
     const chain = chains.find((c) => c.id === connection?.chainId);
-    remembered = { address, chainId: chain?.id ?? BASE_SEPOLIA };
+    remembered = {
+      address,
+      chainId: chain?.id ?? BASE_SEPOLIA,
+      connectorId: connection?.connector?.id,
+    };
+    snapshot = remembered;
   } catch {
     // Nothing usable stored; the dashboard loads after reconnecting.
   }
