@@ -255,9 +255,15 @@ export default function IndexRecentPayment({
       string,
       { side: InvoiceSide; status: string; amount: bigint }
     >();
-    for (const row of totalsRows ?? []) rows.set(`${row.id}-${row.side}`, row);
-
     const nowMs = Date.now();
+    // Expiry is worked out now, as the snapshot can be minutes old.
+    for (const row of totalsRows ?? []) {
+      rows.set(`${row.id}-${row.side}`, {
+        ...row,
+        status: canonicalStatus(row.status, row, nowMs),
+      });
+    }
+
     for (const invoice of liveInvoiceData) {
       const side: InvoiceSide | null =
         invoice.type === sellerType

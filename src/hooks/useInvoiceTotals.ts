@@ -7,6 +7,9 @@ import { getContractInvoiceIdBigInt } from "@/lib/invoiceIdentifiers";
 import { BASE_SEPOLIA } from "@/constants";
 
 const TOTALS_PAGE_SIZE = 1000;
+// Live invoice events are laid over these totals on the dashboard, so the
+// full download is only a slow safety refresh.
+const TOTALS_STALE_TIME_MS = 10 * 60_000;
 
 export type InvoiceSide = "seller" | "buyer";
 
@@ -15,6 +18,8 @@ export type InvoiceTotalsRow = {
   id: string;
   side: InvoiceSide;
   status: string;
+  /** Unix seconds; an unpaid invoice past it counts as expired. */
+  expiresAt?: string;
   /** Wei for direct invoices, 8-decimal USD for intermediated ones. */
   amount: bigint;
 };
@@ -35,6 +40,7 @@ const toRows = (raw: RawRow[], side: InvoiceSide) =>
     id: getContractInvoiceIdBigInt(row).toString(),
     side,
     status: sortState(row.state, row.expiresAt),
+    expiresAt: row.expiresAt,
     amount: BigInt(row.price ?? 0),
   }));
 
@@ -87,6 +93,7 @@ export const invoiceTotalsQuery = (
     address?.toLowerCase(),
     isIntermediated,
   ] as const,
+  staleTime: TOTALS_STALE_TIME_MS,
   queryFn: async () => {
     const rows: InvoiceTotalsRow[] = [];
     let sellerAfter: string | null = "";
