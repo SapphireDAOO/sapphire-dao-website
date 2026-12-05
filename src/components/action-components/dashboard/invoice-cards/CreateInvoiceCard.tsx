@@ -165,10 +165,11 @@ export default function CreateInvoiceDialog() {
   const [note, setNote] = useState("");
   const noteKeys = useNoteKeys();
   const { chainId, address } = useConnection();
-  const { data: formatedFee } = useGetFeeRate();
   const { data: ethUsd } = useUsdPrice("ETH");
 
   const [openCreate, setOpenCreate] = useState(false);
+  // Read only once the form opens, not on every dashboard load.
+  const { data: formatedFee } = useGetFeeRate({ enabled: openCreate });
   const [openQR, setOpenQR] = useState(false);
   const [invoiceId, setinvoiceId] = useState<bigint>(BigInt(0));
   const [isCreating, setIsCreating] = useState(false);
