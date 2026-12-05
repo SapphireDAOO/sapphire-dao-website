@@ -272,7 +272,7 @@ export default function CreateInvoiceDialog() {
             size="sm"
             className="h-9 shrink-0 rounded-none border-primary bg-transparent px-3 text-xs font-medium text-primary hover:bg-primary/5 hover:text-primary"
           >
-            Request payment
+            Get Paid
           </Button>
         </DialogTrigger>
 
