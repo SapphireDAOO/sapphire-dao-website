@@ -251,7 +251,7 @@ const Navbar = () => {
   const searchOpen = useNavbarSearchOpen();
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
+    <nav className="sticky top-0 z-50 bg-background/90 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-1.5 px-4 sm:gap-3 sm:px-8">
         <Link
           href="/"

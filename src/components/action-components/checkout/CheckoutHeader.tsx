@@ -262,7 +262,7 @@ const AccountLinks = ({ links }: { links: ReactNode }) => {
     <nav aria-label="Account" className="flex flex-col items-start gap-2">
       {links}
       {address && (
-        <div className="mt-2 w-full border-t border-stone-300 pt-2">
+        <div className="mt-3 w-full">
           <p
             className="truncate font-mono text-[11px] text-stone-900 sm:text-xs"
             title={address}

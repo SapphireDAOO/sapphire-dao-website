@@ -88,7 +88,7 @@ const InvoiceQRLink = React.memo(
     return (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className={dialogClass}>
-          <div className="border-b border-border px-5 py-4 sm:px-6">
+          <div className="px-5 pt-5 sm:px-6">
             <span className="flex items-center gap-2">
               <span
                 className="size-2 rounded-full bg-success"
@@ -144,7 +144,7 @@ const InvoiceQRLink = React.memo(
             )}
           </div>
 
-          <div className="border-t border-border px-5 py-4 sm:px-6">
+          <div className="px-5 pb-5 sm:px-6">
             <Button
               onClick={handleCopyLink}
               className={cn(squareButton, "w-full")}
@@ -272,7 +272,7 @@ export default function CreateInvoiceDialog() {
         </DialogTrigger>
 
         <DialogContent className={dialogClass}>
-          <div className="border-b border-border px-5 py-3 sm:px-6 sm:py-4">
+          <div className="px-5 pt-4 sm:px-6 sm:pt-5">
             <SectionLabel>Request payment</SectionLabel>
             <DialogTitle className="mt-1 text-lg font-semibold tracking-tight sm:mt-1.5 sm:text-xl">
               New invoice
@@ -378,7 +378,7 @@ export default function CreateInvoiceDialog() {
             to send to the payer.
           </div>
 
-          <div className="flex gap-2 border-t border-border px-5 py-3 sm:justify-end sm:px-6 sm:py-4">
+          <div className="flex gap-2 px-5 py-3 sm:justify-end sm:px-6 sm:py-4">
             <DialogClose asChild>
               <Button
                 variant="outline"

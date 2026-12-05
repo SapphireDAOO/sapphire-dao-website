@@ -396,7 +396,7 @@ const PayFlow = ({ invoiceId }: { invoiceId: bigint }) => {
             payDetails={
               <>
                 {holdNote && (
-                  <p className="border-l-2 border-blue-900 pl-3">{holdNote}</p>
+                  <p className="bg-blue-900/5 px-3 py-2 text-stone-800">{holdNote}</p>
                 )}
                 {sharedCreatorNote && (
                   <div className="rounded-xl bg-white/70 p-3">

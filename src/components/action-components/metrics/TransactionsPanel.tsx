@@ -156,7 +156,7 @@ export function TransactionsPanel({
 
   return (
     <div className="rounded-lg border border-border bg-card text-card-foreground shadow-sm">
-      <div className="border-b border-border px-4 py-3">
+      <div className="bg-muted/50 px-4 py-3">
         <h3 className="text-sm font-semibold">{title}</h3>
       </div>
 

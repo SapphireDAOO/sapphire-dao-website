@@ -152,7 +152,7 @@ const WalletSetup = ({
   const current = STAGES.findIndex(({ id }) => id === stage);
 
   return (
-    <ol className="space-y-1 border-t border-stone-300 pt-4">
+    <ol className="space-y-1 pt-4">
       {STAGES.map(({ id, title }, index) => {
         const done = index < current;
         const active = index === current;

@@ -172,7 +172,7 @@ export const StatusPanel = ({
   children?: ReactNode;
   links?: ReactNode;
 }) => (
-  <aside className="border-t border-stone-300 pt-3" aria-live="polite">
+  <aside className="pt-3" aria-live="polite">
     <Eyebrow>Status</Eyebrow>
     <p className="mt-2 flex items-start gap-1.5 text-xs font-medium leading-snug text-stone-900 sm:gap-2 sm:text-sm">
       <span

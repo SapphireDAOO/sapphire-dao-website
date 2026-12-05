@@ -75,7 +75,7 @@ export function ProtocolSettings() {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">{METRIC_PLACEHOLDER}</p>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="space-y-1">
             {rows.map((row) => (
               <Row key={row.label} label={row.label}>
                 <Address value={row.value} label={row.label} />

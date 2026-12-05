@@ -116,7 +116,7 @@ const CheckoutFlow = ({
       }}
       payDetails={
         hold && (
-          <p className="border-l-2 border-blue-900 pl-3">
+          <p className="bg-blue-900/5 px-3 py-2 text-stone-800">
             The payment is held in escrow for {hold}, then released to the
             seller unless you raise a dispute.
           </p>
