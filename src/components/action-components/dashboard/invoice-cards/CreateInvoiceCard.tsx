@@ -163,15 +163,18 @@ InvoiceQRLink.displayName = "InvoiceQRLink";
 export default function CreateInvoiceDialog() {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
-  const noteKeys = useNoteKeys();
   const { chainId, address } = useConnection();
   const { data: ethUsd } = useUsdPrice("ETH", {
     refreshMs: ESTIMATE_REFRESH_MS,
   });
 
   const [openCreate, setOpenCreate] = useState(false);
-  // Read only once the form opens, not on every dashboard load.
+  // The form reads nothing until it opens, not on every dashboard load.
   const { data: formatedFee } = useGetFeeRate({ enabled: openCreate });
+  const noteKeys = useNoteKeys({ enabled: openCreate });
+  const { data: holdPeriodSeconds } = useEscrowHoldPeriod({
+    enabled: openCreate,
+  });
   const [openQR, setOpenQR] = useState(false);
   const [invoiceId, setinvoiceId] = useState<bigint>(BigInt(0));
   const [isCreating, setIsCreating] = useState(false);
@@ -181,7 +184,6 @@ export default function CreateInvoiceDialog() {
 
   const contractAddress = SIMPLE_PAYMENT_PROCESSOR[chainId || BASE_SEPOLIA];
 
-  const { data: holdPeriodSeconds } = useEscrowHoldPeriod();
   const minimumEth = formatEther(MINIMUM_INVOICE_VALUE);
 
   // parseEther throws on input Number() accepts (e.g.

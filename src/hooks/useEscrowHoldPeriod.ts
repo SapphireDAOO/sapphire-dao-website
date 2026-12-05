@@ -4,7 +4,9 @@ import { useChainId } from "wagmi";
 import { useViemReadContract } from "./useViemReadContract";
 
 // The simple processor fixes one hold period for every invoice at deployment.
-export const useEscrowHoldPeriod = () => {
+export const useEscrowHoldPeriod = ({
+  enabled = true,
+}: { enabled?: boolean } = {}) => {
   const chainId = useChainId() || BASE_SEPOLIA;
   const contractAddress = SIMPLE_PAYMENT_PROCESSOR[chainId];
 
@@ -13,7 +15,7 @@ export const useEscrowHoldPeriod = () => {
     chainId,
     address: contractAddress,
     functionName: "ESCROW_HOLD_PERIOD",
-    enabled: Boolean(contractAddress),
+    enabled: enabled && Boolean(contractAddress),
     queryKey: ["escrow-hold-period", chainId, contractAddress],
     select: (value) => Number(value),
     staleTime: ONE_DAY_MS,
