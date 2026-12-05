@@ -196,10 +196,7 @@ export default function CreateInvoiceDialog() {
   const hasPublishedKey = Boolean(noteKeys.registeredKey);
 
   const isAmountValid =
-    !!amount &&
-    !isNaN(Number(amount)) &&
-    Number(amount) > 0 &&
-    isAboveMinimum;
+    !!amount && !isNaN(Number(amount)) && Number(amount) > 0 && isAboveMinimum;
 
   const usdEstimate =
     ethUsd && amount && Number(amount) > 0
@@ -252,14 +249,7 @@ export default function CreateInvoiceDialog() {
     } finally {
       setIsCreating(false);
     }
-  }, [
-    amount,
-    noteKeys,
-    hasPublishedKey,
-    isAmountValid,
-    createInvoice,
-    note,
-  ]);
+  }, [amount, noteKeys, hasPublishedKey, isAmountValid, createInvoice, note]);
 
   const isSubmitting = isCreating || isLoading === "createInvoice";
 
@@ -277,17 +267,17 @@ export default function CreateInvoiceDialog() {
         </DialogTrigger>
 
         <DialogContent className={dialogClass}>
-          <div className="border-b border-border px-5 py-4 sm:px-6">
+          <div className="border-b border-border px-5 py-3 sm:px-6 sm:py-4">
             <SectionLabel>Request payment</SectionLabel>
-            <DialogTitle className="mt-1.5 text-xl font-semibold tracking-tight">
+            <DialogTitle className="mt-1 text-lg font-semibold tracking-tight sm:mt-1.5 sm:text-xl">
               New invoice
             </DialogTitle>
-            <DialogDescription className="mt-1 text-sm text-muted-foreground">
+            <DialogDescription className="mt-1 text-xs text-muted-foreground sm:text-sm">
               Set the amount, then share the payment link with your payer.
             </DialogDescription>
           </div>
 
-          <div className="space-y-6 px-5 py-5 sm:px-6">
+          <div className="space-y-4 px-5 py-4 sm:space-y-6 sm:px-6 sm:py-5">
             {address &&
               noteKeys.registeredKeyLoaded &&
               !noteKeys.registeredKey && <MessagingKey />}
@@ -298,7 +288,7 @@ export default function CreateInvoiceDialog() {
               </label>
               <div
                 className={cn(
-                  "mt-2 flex items-baseline gap-2 border-b-2 pb-1 transition-colors focus-within:border-primary",
+                  "mt-1.5 flex items-baseline gap-2 border-b-2 pb-1 sm:mt-2 transition-colors focus-within:border-primary",
                   isAboveMinimum ? "border-border" : "border-destructive",
                 )}
               >
@@ -312,13 +302,13 @@ export default function CreateInvoiceDialog() {
                   min="0"
                   step="any"
                   autoComplete="off"
-                  className="w-full min-w-0 bg-transparent font-mono text-4xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-muted-foreground/40"
+                  className="w-full min-w-0 bg-transparent font-mono text-3xl font-semibold sm:text-4xl tracking-tight tabular-nums outline-none placeholder:text-muted-foreground/40"
                 />
                 <span className="text-base font-medium text-muted-foreground">
                   ETH
                 </span>
               </div>
-              <p className="mt-2 flex items-center justify-between gap-3 text-xs">
+              <p className="mt-1.5 flex items-center justify-between gap-3 text-xs sm:mt-2">
                 <span className="text-muted-foreground">{usdEstimate}</span>
                 {minimumEth && (
                   <span
@@ -348,7 +338,7 @@ export default function CreateInvoiceDialog() {
                 placeholder="e.g. MacBook Pro, delivery in 3 days"
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={MAX_NOTE_LENGTH}
-                className="mt-2 h-24 w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/10"
+                className="mt-1.5 h-16 w-full resize-none sm:mt-2 sm:h-24 rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/10"
               />
               <NoteLength value={note} />
             </div>
@@ -365,8 +355,7 @@ export default function CreateInvoiceDialog() {
               {holdPeriodSeconds !== undefined && (
                 <DetailRow label="Escrow hold">
                   <span className="font-sans">
-                    {formatDurationSeconds(holdPeriodSeconds)} after you
-                    accept
+                    {formatDurationSeconds(holdPeriodSeconds)} after you accept
                   </span>
                 </DetailRow>
               )}
@@ -378,15 +367,18 @@ export default function CreateInvoiceDialog() {
             </DetailRows>
           </div>
 
-          <div className="flex items-start gap-2 bg-muted px-5 py-3 text-xs leading-snug text-muted-foreground sm:px-6">
+          <div className="flex items-start gap-2 bg-muted px-5 py-2 text-xs sm:py-3 leading-snug text-muted-foreground sm:px-6">
             <QrCode className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-            Once it&apos;s created, you&apos;ll get a payment link and a QR
-            code to send to the payer.
+            Once it&apos;s created, you&apos;ll get a payment link and a QR code
+            to send to the payer.
           </div>
 
-          <div className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+          <div className="flex gap-2 border-t border-border px-5 py-3 sm:justify-end sm:px-6 sm:py-4">
             <DialogClose asChild>
-              <Button variant="outline" className={squareButton}>
+              <Button
+                variant="outline"
+                className={cn(squareButton, "flex-1 sm:flex-none")}
+              >
                 Cancel
               </Button>
             </DialogClose>
@@ -395,7 +387,7 @@ export default function CreateInvoiceDialog() {
               <Button
                 onClick={handleClick}
                 disabled={!isAmountValid || !hasPublishedKey || isSubmitting}
-                className={cn(squareButton, "sm:min-w-36")}
+                className={cn(squareButton, "flex-1 sm:min-w-36 sm:flex-none")}
               >
                 {isSubmitting ? (
                   <Loader2 className="size-4 animate-spin" />
