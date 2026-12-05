@@ -5,24 +5,17 @@ import { type Address } from "viem";
 import { useConnection, useChainId } from "wagmi";
 import { BASE_SEPOLIA } from "@/constants";
 import { readAdminAccess, writeAdminAccess } from "@/lib/adminAccessCache";
-import { useGetOwner } from "./useGetOwner";
 import { useGetEmergencyPauser } from "./useGetEmergencyPauser";
 import { useIsSigner } from "./useIsSigner";
 
 export const useAdminAccess = () => {
   const { address, isConnected } = useConnection();
   const chainId = useChainId() || BASE_SEPOLIA;
-  const { data: ownerAddress, isLoading: isOwnerLoading } = useGetOwner();
   const { data: isSigner, isLoading: isSignerLoading } = useIsSigner(
     address as Address | undefined,
   );
   const { data: emergencyPauser, isLoading: isPauserLoading } =
     useGetEmergencyPauser();
-
-  const isOwner = useMemo(() => {
-    if (!address || !ownerAddress) return false;
-    return address.toLowerCase() === ownerAddress.toLowerCase();
-  }, [address, ownerAddress]);
 
   const isEmergencyPauser = useMemo(() => {
     if (!address || !emergencyPauser) return false;
@@ -30,9 +23,10 @@ export const useAdminAccess = () => {
   }, [address, emergencyPauser]);
 
   const isLoading =
-    isConnected && (isOwnerLoading || isSignerLoading || isPauserLoading);
+    isConnected && (isSignerLoading || isPauserLoading);
   const resolved = isConnected && !isLoading;
-  const liveAllowed = isOwner || Boolean(isSigner);
+  // Admins are the multisig's signers.
+  const liveAllowed = Boolean(isSigner);
 
   // Falls back to the last resolved answer until the RPC
   // reads land, so the Admin entry doesn't pop in late.
@@ -54,7 +48,6 @@ export const useAdminAccess = () => {
     address,
     walletConnected: isConnected,
     isAllowed,
-    isOwner,
     isSigner: Boolean(isSigner),
     isEmergencyPauser,
     canAccessGovernance: isAllowed || isEmergencyPauser,
