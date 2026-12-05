@@ -1,9 +1,11 @@
 import { useCallback, useEffect } from "react";
-import { useConnection, useChainId } from "wagmi";
-import type { Address } from "viem";
+import { useQueryClient } from "@tanstack/react-query";
+import { useConnection, useChainId, usePublicClient } from "wagmi";
+import type { AbiEvent, Address } from "viem";
 import { BASE_SEPOLIA, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
 import { PaymentProcessorStorage } from "@/abis/PaymentProcessorStorage";
 import { useViemReadContract } from "./useViemReadContract";
+import { useIsWindowVisible } from "./useIsWindowVisible";
 
 // A pause lapses without an event, so the chain is
 // re-read after expiry; its clock can trail ours.
@@ -12,10 +14,28 @@ const LAPSE_RECHECK_DELAYS_MS = [2_000, 10_000, 30_000];
 const MAX_TIMEOUT_MS = 2_147_483_647;
 // Changes only by a governance vote; usePauseState refreshes it on the event.
 const PAUSER_STALE_TIME_MS = 60 * 60 * 1_000;
+// The events below refresh these and a lapse is rechecked on a timer,
+// so a page switch needn't read them again.
+const PAUSE_STALE_TIME_MS = 60 * 60 * 1_000;
+
+const PAUSE_EVENTS = [
+  "Paused",
+  "Unpaused",
+  "EmergencyPaused",
+  "EmergencyPauseApproved",
+].map(
+  (name) =>
+    PaymentProcessorStorage.find(
+      (item) => item.type === "event" && item.name === name,
+    ) as AbiEvent,
+);
 
 export const useEmergencyPause = () => {
   const { address } = useConnection();
   const chainId = useChainId() || BASE_SEPOLIA;
+  const publicClient = usePublicClient({ chainId });
+  const queryClient = useQueryClient();
+  const isWindowVisible = useIsWindowVisible();
   const address_ = PAYMENT_PROCESSOR_STORAGE[chainId];
   // No `account`: these are global views, and a sender both splits the
   // cache per wallet and stops viem batching the reads into one multicall.
@@ -29,6 +49,7 @@ export const useEmergencyPause = () => {
     useViemReadContract<boolean>({
       ...shared,
       functionName: "isPaused",
+      staleTime: PAUSE_STALE_TIME_MS,
       refetchOnWindowFocus: true,
     });
 
@@ -36,6 +57,7 @@ export const useEmergencyPause = () => {
     useViemReadContract<bigint>({
       ...shared,
       functionName: "getEmergencyPauseExpiry",
+      staleTime: PAUSE_STALE_TIME_MS,
       refetchOnWindowFocus: true,
     });
 
@@ -56,6 +78,21 @@ export const useEmergencyPause = () => {
     emergencyPauser &&
     address.toLowerCase() === emergencyPauser.toLowerCase(),
   );
+
+  useEffect(() => {
+    if (!publicClient || !address_ || !isWindowVisible) return;
+    return publicClient.watchEvent({
+      address: address_,
+      events: PAUSE_EVENTS,
+      onLogs: () => {
+        for (const functionName of ["isPaused", "getEmergencyPauseExpiry"]) {
+          void queryClient.invalidateQueries({
+            queryKey: ["viem-read", chainId, address_, functionName],
+          });
+        }
+      },
+    });
+  }, [publicClient, address_, isWindowVisible, queryClient, chainId]);
 
   const refetch = useCallback(async () => {
     await Promise.all([refetchIsPaused(), refetchPauseExpiry()]);

@@ -2,21 +2,17 @@
 
 import { ShieldAlert } from "lucide-react";
 import { useEmergencyPause } from "@/hooks/useEmergencyPause";
-import { usePauseState } from "@/hooks/usePauseState";
 import { formatDurationSeconds, unixToGMT } from "@/utils";
 import { useSharedSecondTicker } from "@/hooks/useSharedSecondTicker";
 
 export const PausedNotice = () => {
-  const { isPaused: chainPaused, pauseExpiry } = useEmergencyPause();
-  const { isPaused: indexedPaused, state } = usePauseState();
-  const isPaused = chainPaused || indexedPaused;
+  // The chain is what payment checks against, so it alone decides.
+  const { isPaused, pauseExpiry } = useEmergencyPause();
   useSharedSecondTicker(Boolean(isPaused));
 
   if (!isPaused) return null;
 
-  const expirySeconds = pauseExpiry
-    ? Number(pauseExpiry)
-    : Number(state?.emergencyPauseExpiry ?? 0);
+  const expirySeconds = Number(pauseExpiry ?? 0);
   const secondsRemaining = expirySeconds
     ? expirySeconds - Math.floor(Date.now() / 1000)
     : 0;
