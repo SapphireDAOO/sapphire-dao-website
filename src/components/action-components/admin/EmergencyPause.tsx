@@ -45,7 +45,7 @@ const EmergencyPause = () => {
     pauseDuration,
     canPause,
     refetch,
-  } = useEmergencyPause();
+  } = useEmergencyPause({ withDuration: true });
 
   const [loadingAction, setLoadingAction] = useState("");
   const [confirming, setConfirming] = useState(false);

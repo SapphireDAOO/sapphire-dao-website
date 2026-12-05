@@ -30,7 +30,10 @@ const PAUSE_EVENTS = [
     ) as AbiEvent,
 );
 
-export const useEmergencyPause = () => {
+/** `withDuration` adds the pause length, which only the admin control shows. */
+export const useEmergencyPause = ({
+  withDuration = false,
+}: { withDuration?: boolean } = {}) => {
   const { address } = useConnection();
   const chainId = useChainId() || BASE_SEPOLIA;
   const publicClient = usePublicClient({ chainId });
@@ -70,6 +73,7 @@ export const useEmergencyPause = () => {
   const { data: pauseDuration } = useViemReadContract<bigint>({
     ...shared,
     functionName: "EMERGENCY_PAUSE_DURATION",
+    enabled: withDuration,
     staleTime: Infinity,
   });
 
