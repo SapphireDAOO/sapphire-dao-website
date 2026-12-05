@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  BarChart3,
   ChevronDown,
   Coins,
   FileText,
@@ -25,6 +26,12 @@ import { useAdminAccess } from "@/hooks/useAdminAccess";
 import { useSignIn } from "@/components/SignInProvider";
 
 const ADMIN_LINKS = [
+  {
+    label: "Metrics",
+    path: "/metrics",
+    description: "Volume, fees and activity across the protocol",
+    Icon: BarChart3,
+  },
   {
     label: "Invoices",
     path: "/invoices",
@@ -237,7 +244,6 @@ const Navbar = () => {
     return [];
   }, [canAccessAdmin, canAccessGovernance]);
 
-  const isMetrics = path === "/metrics";
   const isAdminSection = ADMIN_LINKS.some((link) => link.path === path);
 
   return (
@@ -255,32 +261,13 @@ const Navbar = () => {
           <div id={NAVBAR_ACTIONS_ID} className="contents" />
 
           <div className="flex min-w-0 items-center gap-0.5 sm:gap-2">
-            {isSignedIn && (isAdminSection ? (
-              <>
-                <NavLink
-                  label="Dashboard"
-                  ariaLabel="Return to dashboard"
-                  href="/dashboard"
-                />
-                <NavLink
-                  label="Metrics"
-                  ariaLabel="Go to metrics"
-                  href="/metrics"
-                />
-              </>
-            ) : isMetrics ? (
+            {isSignedIn && isAdminSection && (
               <NavLink
                 label="Dashboard"
-                ariaLabel="Go to dashboard"
+                ariaLabel="Return to dashboard"
                 href="/dashboard"
               />
-            ) : (
-              <NavLink
-                label="Metrics"
-                ariaLabel="Go to metrics"
-                href="/metrics"
-              />
-            ))}
+            )}
             {isSignedIn && adminLinks.length > 0 && (
               <AdminMenu activePath={path} links={adminLinks} />
             )}
