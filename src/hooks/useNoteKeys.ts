@@ -76,8 +76,16 @@ const writeOptIn = (address: string, enabled: boolean) => {
 };
 
 // A published key can't be replaced, so once found it is remembered per wallet
-// and the chain is not asked again. "None yet" is never stored.
+// and the chain is not asked again. "None yet" is never stored. The Notes
+// contract is part of the key, so a redeployed contract is asked afresh.
 const PUBLISHED_KEY_PREFIX = "sapphire.notes.publishedKey";
+
+const publishedKeyStorageKey = (
+  chainId: number,
+  contract: Address,
+  account: Address,
+) =>
+  `${PUBLISHED_KEY_PREFIX}:${chainId}:${contract.toLowerCase()}:${account.toLowerCase()}`;
 
 const readStoredKey = (storageKey: string): Hex | null => {
   try {
@@ -108,6 +116,10 @@ export const fetchNotePublicKey = async (
   const contractAddress = NOTES_CONTRACT[chainId];
   if (!publicClient || !contractAddress) return null;
 
+  const storageKey = publishedKeyStorageKey(chainId, contractAddress, account);
+  const stored = readStoredKey(storageKey);
+  if (stored) return stored;
+
   try {
     const result = await publicClient.readContract({
       address: contractAddress,
@@ -116,7 +128,9 @@ export const fetchNotePublicKey = async (
       args: [account],
     } as never);
 
-    return readPublishedKey(result);
+    const key = readPublishedKey(result);
+    if (key) writeStoredKey(storageKey, key);
+    return key;
   } catch {
     return null;
   }
@@ -183,7 +197,7 @@ export const useNoteKeys = (options?: {
   );
   const storageKey =
     address && notesContract
-      ? `${PUBLISHED_KEY_PREFIX}:${chainId}:${notesContract.toLowerCase()}:${address.toLowerCase()}`
+      ? publishedKeyStorageKey(chainId, notesContract, address)
       : null;
 
   // Read after mount so the first render matches the static export.
