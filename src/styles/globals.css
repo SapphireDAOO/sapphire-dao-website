@@ -3,12 +3,13 @@
 @tailwind utilities;
 
 @layer base {
+  /* Colours from the invoice redesign on v0; -foreground tokens are text shades. */
   :root {
     --background: 210 33% 96.5%;
     --foreground: 196 77% 8.6%;
     --card: 0 0% 100%;
     --card-foreground: 196 77% 8.6%;
-    --popover: 0 0% 100%;
+    --popover: 193 87.5% 96.9%;
     --popover-foreground: 196 77% 8.6%;
     --primary: 354 85% 35%;
     --primary-foreground: 195 75% 97%;
@@ -21,19 +22,19 @@
     --destructive: 356 77% 58%;
     --destructive-foreground: 0 0% 98%;
     --border: 204 15% 87%;
-    --input: 204 15% 87%;
+    --input: 205 15% 84.3%;
     --ring: 354 85% 35%;
     --radius: 0rem;
-    --chart-1: 354 85% 35%;
-    --chart-2: 153 60% 40%;
-    --chart-3: 38 79% 50%;
-    --chart-4: 214 74% 56%;
-    --chart-5: 356 77% 58%;
-    --success: 153 60% 40%;
-    --success-foreground: 153 65% 26%;
-    --warning: 38 79% 50%;
+    --chart-1: 214 75% 59.2%;
+    --chart-2: 354 85% 35%;
+    --chart-3: 38 78.7% 57.6%;
+    --chart-4: 220 5.6% 58%;
+    --chart-5: 220 5.2% 33.9%;
+    --success: 354 85% 35%;
+    --success-foreground: 354 85% 30%;
+    --warning: 38 78.7% 57.6%;
     --warning-foreground: 10 92% 47%;
-    --info: 214 74% 56%;
+    --info: 214 73.8% 64.1%;
     --info-foreground: 214 60% 40%;
     --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
       "Segoe UI Emoji";
