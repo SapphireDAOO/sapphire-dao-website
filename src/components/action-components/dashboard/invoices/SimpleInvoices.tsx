@@ -7,7 +7,7 @@ import { formatAddress, unixToGMT } from "@/utils";
 import { toast } from "sonner";
 import { copyText } from "@/lib/clipboard";
 import { usePayLink } from "@/hooks/usePayLink";
-import { useUsdPrice } from "@/hooks/useUsdPrice";
+import { ESTIMATE_REFRESH_MS, useUsdPrice } from "@/hooks/useUsdPrice";
 import { QRCodeSVG } from "qrcode.react";
 import SellersAction from "../invoices-components/SellersAction";
 import CancelInvoice from "../invoices-components/CancelInvoice";
@@ -61,7 +61,9 @@ function InvoiceCardImpl({
 }) {
   const isSellerView = invoice.type === "Seller";
   const isBuyerView = invoice.type === "Buyer";
-  const { data: ethUsd } = useUsdPrice("ETH");
+  const { data: ethUsd } = useUsdPrice("ETH", {
+    refreshMs: ESTIMATE_REFRESH_MS,
+  });
 
   const isAwaitingStatus =
     invoice.status === "AWAITING PAYMENT" ||

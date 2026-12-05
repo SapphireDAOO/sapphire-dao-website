@@ -16,7 +16,7 @@ import { MAX_NOTE_LENGTH, MINIMUM_INVOICE_VALUE } from "@/constants";
 import { formatDurationSeconds } from "@/utils";
 import { useGetFeeRate } from "@/hooks/useGetFeeRate";
 import { useEscrowHoldPeriod } from "@/hooks/useEscrowHoldPeriod";
-import { useUsdPrice } from "@/hooks/useUsdPrice";
+import { ESTIMATE_REFRESH_MS, useUsdPrice } from "@/hooks/useUsdPrice";
 import {
   ContractActionsContext,
   ContractLoadingContext,
@@ -165,7 +165,9 @@ export default function CreateInvoiceDialog() {
   const [note, setNote] = useState("");
   const noteKeys = useNoteKeys();
   const { chainId, address } = useConnection();
-  const { data: ethUsd } = useUsdPrice("ETH");
+  const { data: ethUsd } = useUsdPrice("ETH", {
+    refreshMs: ESTIMATE_REFRESH_MS,
+  });
 
   const [openCreate, setOpenCreate] = useState(false);
   // Read only once the form opens, not on every dashboard load.

@@ -14,7 +14,7 @@ import {
   sortByLastAction,
 } from "@/hooks/usePagedInvoiceQuery";
 import { useInvoiceTotals, type InvoiceSide } from "@/hooks/useInvoiceTotals";
-import { useUsdPrice } from "@/hooks/useUsdPrice";
+import { ESTIMATE_REFRESH_MS, useUsdPrice } from "@/hooks/useUsdPrice";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import DashboardView, { type RoleTab, type ViewMode } from "./DashboardView";
@@ -139,7 +139,11 @@ export default function IndexRecentPayment({
     isIntermediated: isIntermediatedTab,
     enabled,
   });
-  const { data: ethUsd } = useUsdPrice("ETH");
+  // Only the direct tab's ETH totals need a USD estimate.
+  const { data: ethUsd } = useUsdPrice("ETH", {
+    enabled: !isIntermediatedTab,
+    refreshMs: ESTIMATE_REFRESH_MS,
+  });
 
   const invoiceKey = useCallback(
     (invoice: Pick<Invoice, "invoiceId">) => invoice.invoiceId.toString(),
