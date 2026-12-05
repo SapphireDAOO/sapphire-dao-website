@@ -35,8 +35,10 @@
     --warning-foreground: 10 92% 47%;
     --info: 214 74% 56%;
     --info-foreground: 214 60% 40%;
-    --font-sans: Times, "Times New Roman", serif;
-    --font-mono: var(--font-sans);
+    --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+      "Segoe UI Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+      "Liberation Mono", "Courier New", monospace;
   }
 
   /* The pay and checkout pages keep their own look. */
@@ -61,11 +63,6 @@
     --input: 240 5.9% 90%;
     --ring: 240 10% 3.9%;
     --radius: 0.5rem;
-    --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-      "Segoe UI Emoji";
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-      "Liberation Mono", "Courier New", monospace;
-    font-family: var(--font-sans);
   }
 
   .dark {
