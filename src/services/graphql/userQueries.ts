@@ -314,3 +314,15 @@ export const userInvoiceTotalsQuery = `
     }
   }
 `;
+
+// One id from each list is enough to know which dashboard tabs to offer.
+export const userInvoiceKindsQuery = `
+  query UserInvoiceKinds($address: String!) {
+    user(id: $address) {
+      ownedSimpleInvoices(first: 1) { id }
+      paidSimpleInvoices(first: 1) { id }
+      issuedAdvancedInvoices(first: 1) { id }
+      receivedAdvancedInvoices(first: 1) { id }
+    }
+  }
+`;

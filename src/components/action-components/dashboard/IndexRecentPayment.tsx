@@ -225,6 +225,27 @@ export default function IndexRecentPayment({
     return [...liveOverlay.buyerOnly, ...updated];
   }, [buyerInvoices, invoiceKey, liveOverlay]);
 
+  // A role tab shows only once the wallet has invoices on that side.
+  const roleTabs = useMemo((): RoleTab[] => {
+    if (totalsLoading) return [activeTab];
+    const has = (side: InvoiceSide, live: Invoice[]) =>
+      live.length > 0 || (totalsRows ?? []).some((row) => row.side === side);
+    const seller = has("seller", liveSellerInvoices);
+    const buyer = has("buyer", liveBuyerInvoices);
+    return [
+      ...(seller || buyer ? (["all"] as const) : []),
+      ...(seller ? (["seller"] as const) : []),
+      ...(buyer ? (["buyer"] as const) : []),
+    ];
+  }, [totalsLoading, totalsRows, liveSellerInvoices, liveBuyerInvoices, activeTab]);
+
+  // A link to a tab with nothing in it opens All instead.
+  useEffect(() => {
+    if (!totalsLoading && activeTab !== "all" && !roleTabs.includes(activeTab)) {
+      setActiveTab("all");
+    }
+  }, [totalsLoading, activeTab, roleTabs]);
+
   const allForTab = useMemo(() => {
     if (activeTab === "seller") return liveSellerInvoices;
     if (activeTab === "buyer") return liveBuyerInvoices;
@@ -450,6 +471,7 @@ export default function IndexRecentPayment({
       unit={isIntermediatedTab ? "USD" : "ETH"}
       heroSecondary={heroSecondary}
       roleTab={activeTab}
+      roleTabs={roleTabs}
       onRoleTab={handleTabChange}
       query={query}
       onQuery={setQuery}

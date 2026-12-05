@@ -157,6 +157,7 @@ export default function DashboardView({
   unit,
   heroSecondary,
   roleTab,
+  roleTabs,
   onRoleTab,
   query,
   onQuery,
@@ -187,6 +188,8 @@ export default function DashboardView({
   unit: string;
   heroSecondary?: string;
   roleTab: RoleTab;
+  /** The role tabs the wallet has invoices in; none hides the control. */
+  roleTabs: RoleTab[];
   onRoleTab: (tab: RoleTab) => void;
   query: string;
   onQuery: (value: string) => void;
@@ -274,24 +277,28 @@ export default function DashboardView({
             />
           </div>
 
-          <div className="mt-4">
-            <SegmentedControl<RoleTab>
-              ariaLabel="Whose invoices"
-              value={roleTab}
-              onChange={onRoleTab}
-              options={[
-                { value: "all", label: "All" },
-                {
-                  value: "seller",
-                  label: isIntermediated ? "Issued" : "Created by me",
-                },
-                {
-                  value: "buyer",
-                  label: isIntermediated ? "Received" : "Paid by me",
-                },
-              ]}
-            />
-          </div>
+          {roleTabs.length > 0 && (
+            <div className="mt-4">
+              <SegmentedControl<RoleTab>
+                ariaLabel="Whose invoices"
+                value={roleTab}
+                onChange={onRoleTab}
+                options={(
+                  [
+                    { value: "all", label: "All" },
+                    {
+                      value: "seller",
+                      label: isIntermediated ? "Issued" : "Created by me",
+                    },
+                    {
+                      value: "buyer",
+                      label: isIntermediated ? "Received" : "Paid by me",
+                    },
+                  ] as const
+                ).filter((option) => roleTabs.includes(option.value))}
+              />
+            </div>
+          )}
 
           <div
             className={cn(
