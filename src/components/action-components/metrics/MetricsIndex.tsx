@@ -15,6 +15,7 @@ import { RecentTransactions } from "./RecentTransactions";
 import { GasTracker } from "./GasTracker";
 import { SystemHealth } from "./SystemHealth";
 import { ProtocolSettings } from "./ProtocolSettings";
+import { PaymentTokens } from "./PaymentTokens";
 import { AdminActivity } from "./AdminActivity";
 import { PaidTransactionsPanel } from "./PaidTransactionsPanel";
 import { EscrowTransactionsPanel } from "./EscrowTransactionsPanel";
@@ -207,6 +208,7 @@ export default function MetricsIndex() {
           </div>
           <div className="space-y-6">
             <ProtocolSettings />
+            <PaymentTokens />
             <AdminActivity />
           </div>
         </section>
