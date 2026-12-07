@@ -89,7 +89,6 @@ export function useMultiSigEvents({
               | {
                   txHash?: string;
                   target?: string;
-                  value?: bigint;
                   data?: string;
                   nonce?: bigint;
                   proposer?: string;
@@ -108,7 +107,6 @@ export function useMultiSigEvents({
               const newTx: MultiSigTransaction = {
                 id: txHash,
                 target: args.target,
-                value: args.value?.toString() ?? "0",
                 data: args.data ?? "0x",
                 nonce: args.nonce?.toString() ?? "0",
                 proposer: args.proposer ?? "",

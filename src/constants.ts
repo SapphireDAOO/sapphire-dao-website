@@ -231,4 +231,8 @@ export const errorMessages: ErrorMessages = {
     "EscrowWithdrawFailed: The escrow withdrawal could not be completed.",
   "0x82b42900":
     "Unauthorized: An unauthorized address attempted a restricted action.",
+  // MultiSig errors
+  "0xa5a72095": "ApproversNotSorted: Approvers must be sorted by address.",
+  "0x8bc146c4":
+    "InvalidApprover: An approver is not an active signer or has not approved.",
 };

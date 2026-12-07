@@ -35,6 +35,7 @@ const CANCEL_PROPOSAL_BADGE: Record<string, string> = {
 interface Props {
   transactions: MultiSigTransaction[];
   threshold: number;
+  signerAddresses: string[];
   isSigner: boolean;
   isLoading: boolean;
   page: number;
@@ -47,6 +48,7 @@ interface Props {
 export default function TransactionList({
   transactions,
   threshold,
+  signerAddresses,
   isSigner,
   isLoading,
   page,
@@ -263,6 +265,7 @@ export default function TransactionList({
       <TransactionDetail
         tx={selectedTx}
         threshold={threshold}
+        signerAddresses={signerAddresses}
         isSigner={isSigner}
         cancelProposal={
           selectedTx

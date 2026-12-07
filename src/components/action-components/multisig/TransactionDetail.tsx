@@ -42,6 +42,7 @@ const isTerminalStatus = (status?: string) =>
 interface Props {
   tx: MultiSigTransaction | null;
   threshold: number;
+  signerAddresses: string[];
   isSigner: boolean;
   cancelProposal: MultiSigTransaction | null;
   onClose: () => void;
@@ -52,6 +53,7 @@ interface Props {
 export default function TransactionDetail({
   tx,
   threshold,
+  signerAddresses,
   isSigner,
   cancelProposal,
   onClose,
@@ -160,6 +162,7 @@ export default function TransactionDetail({
     const { ok, receipt } = await executeMultiSigTransaction(
       { walletClient, publicClient },
       tx.id as Hex,
+      signerAddresses,
       chainId,
       setIsLoading,
     );
@@ -204,6 +207,7 @@ export default function TransactionDetail({
     const { ok, receipt } = await executeMultiSigTransaction(
       { walletClient, publicClient },
       cancelProposal.id as Hex,
+      signerAddresses,
       chainId,
       setCancelActionLoading,
     );

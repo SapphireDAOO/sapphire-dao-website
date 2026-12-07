@@ -280,7 +280,6 @@ export const useMultiSigData = () => {
           const newTx: import("@/model/multisig").MultiSigTransaction = {
             id: txHash,
             target,
-            value: (args.value as bigint | undefined)?.toString() ?? "0",
             data: (args.data as string | undefined) ?? "0x",
             nonce: (args.nonce as bigint | undefined)?.toString() ?? "0",
             proposer: (args.proposer as string | undefined) ?? "",

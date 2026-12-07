@@ -16,7 +16,6 @@ export interface MultiSigWallet {
 export interface MultiSigTransaction {
   id: string;          // bytes32 txHash as hex
   target: string;
-  value: string;
   data: string;
   nonce: string;
   proposer: string;

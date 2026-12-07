@@ -262,6 +262,11 @@ export default function GovernancePage() {
             <TransactionList
               transactions={transactions}
               threshold={threshold}
+              signerAddresses={
+                wallet?.signers
+                  .filter((signer) => signer.active)
+                  .map((signer) => signer.address) ?? []
+              }
               isSigner={isSigner}
               isLoading={isLoading}
               page={page}

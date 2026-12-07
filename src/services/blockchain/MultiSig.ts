@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { Address, encodeFunctionData, Hex, TransactionReceipt } from "viem";
+import { Address, encodeFunctionData, Hex, isAddress, TransactionReceipt } from "viem";
 import { MULTISIG_CONTRACT } from "@/constants";
 import { fetchGasPrice, getError, getChainById } from "./utils";
 import { Multisig } from "@/abis/MultiSig";
@@ -23,7 +23,7 @@ export const proposeMultiSigTransaction = async (
       data: encodeFunctionData({
         abi: Multisig,
         functionName: "proposeTransaction",
-        args: [target, BigInt(0), calldata],
+        args: [target, calldata],
       }),
       gasPrice,
     });
@@ -152,19 +152,67 @@ export const cancelMultiSigTransaction = async (
 export const executeMultiSigTransaction = async (
   { walletClient, publicClient }: WagmiClient,
   txHash: Hex,
+  signerAddresses: string[],
   chainId: number,
   setIsLoading: (value: string) => void,
 ): Promise<MultiSigResult> => {
   setIsLoading(`execute:${txHash}`);
   try {
+    const contractAddress = MULTISIG_CONTRACT[chainId];
+    const candidates = [
+      ...new Set(signerAddresses.map((address) => address.toLowerCase())),
+    ].filter((address) => isAddress(address, { strict: false })) as Address[];
+    if (candidates.length === 0) {
+      toast.error("No multisig signers are available to verify approvals");
+      return { ok: false };
+    }
+
+    const [threshold, ...checks] = await publicClient.multicall({
+      contracts: [
+        {
+          address: contractAddress,
+          abi: Multisig,
+          functionName: "getThreshold",
+        },
+        ...candidates.flatMap((address) => [
+          {
+            address: contractAddress,
+            abi: Multisig,
+            functionName: "isSigner",
+            args: [address],
+          },
+          {
+            address: contractAddress,
+            abi: Multisig,
+            functionName: "hasApproved",
+            args: [txHash, address],
+          },
+        ]),
+      ],
+      allowFailure: false,
+    });
+    const approvers = candidates
+      .filter(
+        (_, index) =>
+          checks[index * 2] === true && checks[index * 2 + 1] === true,
+      )
+      .sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1));
+    const required = Number(threshold);
+    if (approvers.length < required) {
+      toast.error(
+        `Need ${required} current signer approvals to execute this transaction`,
+      );
+      return { ok: false };
+    }
+
     const gasPrice = await fetchGasPrice(publicClient, chainId);
     const tx = await walletClient?.sendTransaction({
       chain: getChainById(chainId),
-      to: MULTISIG_CONTRACT[chainId],
+      to: contractAddress,
       data: encodeFunctionData({
         abi: Multisig,
         functionName: "executeTransaction",
-        args: [txHash as `0x${string}`],
+        args: [txHash, approvers.slice(0, required)],
       }),
       gasPrice,
     });

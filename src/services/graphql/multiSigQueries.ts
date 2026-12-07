@@ -26,7 +26,6 @@ export const MULTISIG_TRANSACTIONS_QUERY = `
     ) {
       id
       target
-      value
       data
       nonce
       proposer
