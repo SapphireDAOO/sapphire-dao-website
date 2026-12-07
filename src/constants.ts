@@ -31,7 +31,8 @@ export const LOCAL_CHAIN_ENABLED =
 const LOCAL_API_HOST =
   typeof window === "undefined" ? "localhost" : window.location.hostname;
 
-export const CONTRACT_API_URL = (
+export const CONTRACT_API_URL =  "https://sapphiredaotesting.com"
+(
   process.env.NEXT_PUBLIC_CONTRACT_API_URL ||
   (LOCAL_CHAIN_ENABLED
     ? `http://${LOCAL_API_HOST}:8080`
