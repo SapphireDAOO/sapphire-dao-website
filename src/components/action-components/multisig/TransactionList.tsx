@@ -34,7 +34,7 @@ const CANCEL_PROPOSAL_BADGE: Record<string, string> = {
 
 interface Props {
   transactions: MultiSigTransaction[];
-  threshold: number;
+  threshold?: number;
   signerAddresses: string[];
   isSigner: boolean;
   isLoading: boolean;
@@ -188,7 +188,7 @@ export default function TransactionList({
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    {tx.approvalCount} / {threshold}
+                    {tx.approvalCount} / {threshold ?? "—"}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-col gap-1 items-start">

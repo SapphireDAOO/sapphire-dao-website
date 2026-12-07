@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { ChevronDown, ChevronUp, Loader2, ShieldCheck } from "lucide-react";
 import Container from "@/components/Container";
 import { useMultiSigData } from "@/hooks/useMultiSigData";
+import { useMultiSigThreshold } from "@/hooks/useMultiSigThreshold";
 import { useFeeBalances } from "@/hooks/useFeeBalances";
 import TransactionList from "./TransactionList";
 import ProposeForm from "./ProposeForm";
@@ -76,10 +77,10 @@ export default function GovernancePage() {
     prevPage,
     applyLogs,
   } = useMultiSigData();
+  const threshold = useMultiSigThreshold();
 
   const fees = useFeeBalances();
 
-  const threshold = wallet ? Number(wallet.threshold) : 0;
   const signerCount = wallet
     ? wallet.signers.filter((signer) => signer.active).length
     : 0;
@@ -188,7 +189,7 @@ export default function GovernancePage() {
 
           {wallet && (
             <div className="flex gap-6 text-sm">
-              <Stat label="Threshold" value={`${wallet.threshold} / ${wallet.signerCount}`} />
+              <Stat label="Threshold" value={`${threshold ?? "—"} / ${wallet.signerCount}`} />
               <Stat label="Total Txns" value={wallet.transactionCount} />
             </div>
           )}

@@ -318,4 +318,4 @@ export const Multisig = [
     name: "TransactionNotProposedOrApproved",
     inputs: [],
   },
-];
+] as const;

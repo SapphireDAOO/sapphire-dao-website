@@ -8,12 +8,19 @@ function fmt(addr: string) {
   return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 }
 
-export default function SignerList({ signers, threshold }: { signers: MultiSigSigner[]; threshold: number }) {
+export default function SignerList({
+  signers,
+  threshold,
+}: {
+  signers: MultiSigSigner[];
+  threshold?: number;
+}) {
   const active = signers.filter((s) => s.active);
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
-        {active.length} signer{active.length !== 1 ? "s" : ""} · threshold {threshold}
+        {active.length} signer{active.length !== 1 ? "s" : ""} · threshold{" "}
+        {threshold ?? "—"}
       </p>
       <div className="flex flex-wrap gap-2">
         {active.map((s) => (

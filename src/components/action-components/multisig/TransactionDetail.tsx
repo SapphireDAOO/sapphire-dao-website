@@ -41,7 +41,7 @@ const isTerminalStatus = (status?: string) =>
 
 interface Props {
   tx: MultiSigTransaction | null;
-  threshold: number;
+  threshold?: number;
   signerAddresses: string[];
   isSigner: boolean;
   cancelProposal: MultiSigTransaction | null;
@@ -120,15 +120,21 @@ export default function TransactionDetail({
   if (!tx) return null;
 
   const decoded = decodeMultiSigCalldata(tx.data, chainId);
-  const remaining = Math.max(0, threshold - localApprovalCount);
+  const remaining =
+    threshold === undefined ? 0 : Math.max(0, threshold - localApprovalCount);
   const isTerminal = localStatus === "EXECUTED" || localStatus === "CANCELED";
 
   const canApprove = isSigner && !isTerminal && !hasApproved;
-  const canExecute = isSigner && !isTerminal && (localStatus === "APPROVED" || localApprovalCount >= threshold);
+  const canExecute =
+    isSigner &&
+    !isTerminal &&
+    threshold !== undefined &&
+    (localStatus === "APPROVED" || localApprovalCount >= threshold);
   const canProposeCancelNew = isSigner && !isTerminal && !cancelProposal;
 
   const cancelApprovalCount = cancelProposal ? Number(cancelProposal.approvalCount) : 0;
-  const cancelRemaining = Math.max(0, threshold - cancelApprovalCount);
+  const cancelRemaining =
+    threshold === undefined ? 0 : Math.max(0, threshold - cancelApprovalCount);
   const cancelIsExecuted = cancelProposal?.status === "EXECUTED";
   const canApproveCancel =
     isSigner &&
@@ -140,6 +146,7 @@ export default function TransactionDetail({
     isSigner &&
     !!cancelProposal &&
     !isTerminal &&
+    threshold !== undefined &&
     (cancelProposal.status === "APPROVED" || cancelApprovalCount >= threshold);
 
   const handleApprove = async () => {
@@ -276,7 +283,7 @@ export default function TransactionDetail({
 
           <Row label="Approvals">
             <span>
-              {localApprovalCount} / {threshold}
+              {localApprovalCount} / {threshold ?? "—"}
               {remaining > 0 && !isTerminal && (
                 <span className="ml-2 text-muted-foreground">
                   ({remaining} more needed)
@@ -332,7 +339,7 @@ export default function TransactionDetail({
 
               <Row label="Approvals">
                 <span>
-                  {cancelApprovalCount} / {threshold}
+                  {cancelApprovalCount} / {threshold ?? "—"}
                   {cancelRemaining > 0 && !cancelIsExecuted && (
                     <span className="ml-2 text-muted-foreground">
                       ({cancelRemaining} more needed)
