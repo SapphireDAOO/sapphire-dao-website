@@ -10,8 +10,9 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { useConnection, useSignMessage } from "wagmi";
+import { useConnection, useSignMessage, useSwitchChain } from "wagmi";
 import { BaseError, type Address } from "viem";
+import { DEFAULT_CHAIN } from "@/constants";
 import { useMountReconnectSettled } from "@/hooks/useMountReconnectSettled";
 import { isUserRejection } from "@/lib/walletErrors";
 import { signsInAnotherApp } from "@/lib/walletApp";
@@ -83,6 +84,7 @@ const SignInProvider = ({
     status: accountStatus,
   } = useConnection();
   const { mutateAsync: signMessageAsync } = useSignMessage();
+  const { mutateAsync: switchChainAsync } = useSwitchChain();
   const reconnectSettled = useMountReconnectSettled();
 
   // `chain` is only set on a configured network;
@@ -149,15 +151,18 @@ const SignInProvider = ({
 
       setSigningInFor(key);
       const attempt: Promise<string> = Promise.resolve(previous)
-        .then(
-          () =>
-            readSession(account)?.token ??
-            signIn({
-              address: account,
-              chainId: onChain,
-              signMessage: (message) => signMessageAsync({ account, message }),
-            }).then((session) => session.token),
-        )
+        .then(async () => {
+          const stored = readSession(account)?.token;
+          if (stored) return stored;
+          if (onChain !== DEFAULT_CHAIN) {
+            await switchChainAsync({ chainId: DEFAULT_CHAIN });
+          }
+          return signIn({
+            address: account,
+            chainId: DEFAULT_CHAIN,
+            signMessage: (message) => signMessageAsync({ account, message }),
+          }).then((session) => session.token);
+        })
         .finally(() => {
           if (pendingSignIn?.attempt === attempt) pendingSignIn = null;
           setSigningInFor((prev) => (prev === key ? null : prev));
@@ -166,7 +171,7 @@ const SignInProvider = ({
       pendingSignIn = { key, attempt };
       return attempt;
     },
-    [signMessageAsync, syncSession],
+    [signMessageAsync, switchChainAsync, syncSession],
   );
 
   const promptSignIn = useCallback(
