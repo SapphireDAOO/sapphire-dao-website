@@ -14,7 +14,7 @@ import {
 } from "./decodeCalldata";
 import TransactionDetail from "./TransactionDetail";
 import { useChainId, usePublicClient } from "wagmi";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 import { useHintedWalletClient } from "@/components/wallet-hint/useHintedWalletClient";
 import { proposeCancelMultiSigTransaction } from "@/services/blockchain/MultiSig";
 
@@ -62,7 +62,7 @@ export default function TransactionList({
   }, [clickedTx, transactions]);
   const [cancelling, setCancelling] = useState<string | null>(null);
 
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const publicClient = usePublicClient({ chainId });
   const { data: walletClient } = useHintedWalletClient();
 

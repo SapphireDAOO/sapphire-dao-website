@@ -9,7 +9,7 @@ import {
 } from "@/components/action-components/dashboard/invoices/InvoiceCardFrame";
 import { useProtocolSettings } from "@/hooks/useProtocolSettings";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   INTERMEDIATED_PAYMENT_PROCESSOR,
   SIMPLE_PAYMENT_PROCESSOR,
   ZERO_ADDRESS,
@@ -39,7 +39,7 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 export function ProtocolSettings() {
   const { data, isLoading } = useProtocolSettings();
   const { chain } = useConnection();
-  const chainId = chain?.id ?? BASE_SEPOLIA;
+  const chainId = chain?.id ?? DEFAULT_CHAIN;
 
   const contractName = (address: string) =>
     address.toLowerCase() ===

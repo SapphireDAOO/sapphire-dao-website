@@ -11,8 +11,8 @@ import {
 import { useConnection, usePublicClient } from "wagmi";
 import { unixToGMT } from "@/utils";
 import {
+  DEFAULT_CHAIN,
   INTERMEDIATED_PAYMENT_PROCESSOR,
-  BASE_SEPOLIA,
   SIMPLE_PAYMENT_PROCESSOR,
 } from "@/constants";
 import { AllInvoice, AdminAction, AllInvoicesData, Invoice } from "@/model/model";
@@ -111,7 +111,7 @@ const newestInvoices = (invoices: Invoice[]) =>
 
 export const useInvoiceData = () => {
   const { chain, address } = useConnection();
-  const chainId = chain?.id || BASE_SEPOLIA;
+  const chainId = chain?.id || DEFAULT_CHAIN;
 
   const publicClient = usePublicClient({
     chainId,

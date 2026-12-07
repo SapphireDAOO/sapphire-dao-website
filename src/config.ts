@@ -76,8 +76,8 @@ const localTransport = fallback([webSocket(LOCAL_WS), http(LOCAL_HTTP)], {
 });
 
 const chains: readonly [Chain, ...Chain[]] = withLocalChain
-  ? [baseSepolia, mainnet, hardhat]
-  : [baseSepolia, mainnet];
+  ? [mainnet, baseSepolia, hardhat]
+  : [mainnet, baseSepolia];
 
 const transports: Record<number, Transport> = {
   [baseSepolia.id]: baseSepoliaTransport,

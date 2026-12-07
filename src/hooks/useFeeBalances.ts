@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useChainId } from "wagmi";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 import type { SweepTransaction, TokenFeeSummary } from "@/model/fees";
 import {
   FEES_NOT_INDEXED_MESSAGE,
@@ -33,7 +33,7 @@ const INITIAL: FeeBalancesState = {
 };
 
 export const useFeeBalances = () => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const [state, setState] = useState<FeeBalancesState>(INITIAL);
 
   const refresh = useCallback(async () => {

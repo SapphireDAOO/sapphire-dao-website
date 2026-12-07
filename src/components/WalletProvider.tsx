@@ -23,7 +23,7 @@ import {
 } from "@/services/blockchain/IntermediatedPaymentProcessor";
 import { Address } from "viem";
 import { WagmiClient } from "@/services/blockchain/types";
-import { INTERMEDIATED_PAYMENT_PROCESSOR, BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN, INTERMEDIATED_PAYMENT_PROCESSOR } from "@/constants";
 import { useHintedWalletClient } from "@/components/wallet-hint/useHintedWalletClient";
 
 type Props = {
@@ -32,7 +32,7 @@ type Props = {
 
 const WalletProvider = ({ children }: Props) => {
   const { chain, address } = useConnection();
-  const chainId = chain?.id || BASE_SEPOLIA;
+  const chainId = chain?.id || DEFAULT_CHAIN;
   const { data: walletClient } = useHintedWalletClient();
   const publicClient = usePublicClient();
   const queryClient = useQueryClient();

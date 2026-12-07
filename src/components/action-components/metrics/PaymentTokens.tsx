@@ -9,7 +9,7 @@ import {
   CopyValue,
 } from "@/components/action-components/dashboard/invoices/InvoiceCardFrame";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
   KNOWN_PAYMENT_TOKENS,
@@ -20,7 +20,7 @@ import { formatUsd } from "@/components/action-components/dashboard/amounts";
 
 export function PaymentTokens() {
   const { chain } = useConnection();
-  const chainId = chain?.id ?? BASE_SEPOLIA;
+  const chainId = chain?.id ?? DEFAULT_CHAIN;
   const tokens = KNOWN_PAYMENT_TOKENS[chainId] ?? [];
 
   const { data: prices } = useQuery({

@@ -16,11 +16,11 @@ import ProposeForm from "./ProposeForm";
 import SignerList from "./SignerList";
 import SweepForm from "./SweepForm";
 import {
+  DEFAULT_CHAIN,
   MULTISIG_CONTRACT,
   SIMPLE_PAYMENT_PROCESSOR,
   INTERMEDIATED_PAYMENT_PROCESSOR,
   PAYMENT_PROCESSOR_STORAGE,
-  BASE_SEPOLIA,
   CONTRACT_MINIMUM_THRESHOLD,
 } from "@/constants";
 import { Address, encodeFunctionData } from "viem";
@@ -58,7 +58,7 @@ const fn1 = (name: string, type: string) =>
 
 export default function GovernancePage() {
   const { address } = useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const { data: walletClient } = useHintedWalletClient();
   const publicClient = usePublicClient({ chainId });
   const [showContracts, setShowContracts] = useState(false);

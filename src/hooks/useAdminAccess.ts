@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { type Address } from "viem";
 import { useConnection, useChainId } from "wagmi";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 import { readAdminAccess, writeAdminAccess } from "@/lib/adminAccessCache";
 import { useGetEmergencyPauser } from "./useGetEmergencyPauser";
 import { useIsSigner } from "./useIsSigner";
 
 export const useAdminAccess = () => {
   const { address, isConnected } = useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const { data: isSigner, isLoading: isSignerLoading } = useIsSigner(
     address as Address | undefined,
   );

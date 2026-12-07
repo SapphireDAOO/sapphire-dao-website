@@ -6,7 +6,7 @@ import { useConnection } from "wagmi";
 import { formatEther, type Address } from "viem";
 
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
   PAYMENT_PROCESSOR_STORAGE,
@@ -41,7 +41,7 @@ const formatEth = (wei: bigint): string =>
 
 export const useWalletBalances = () => {
   const { chain } = useConnection();
-  const chainId = chain?.id ?? BASE_SEPOLIA;
+  const chainId = chain?.id ?? DEFAULT_CHAIN;
   const storage = PAYMENT_PROCESSOR_STORAGE[chainId];
 
   const { data: feeReceiver, isLoading: loadingFeeReceiver } =

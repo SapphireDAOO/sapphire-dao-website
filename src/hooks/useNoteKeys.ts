@@ -16,7 +16,7 @@ import {
   type Hex,
 } from "viem";
 import { isUserRejection } from "@/lib/walletErrors";
-import { BASE_SEPOLIA, NOTES_CONTRACT } from "@/constants";
+import { DEFAULT_CHAIN, NOTES_CONTRACT } from "@/constants";
 import { Notes } from "@/abis/Notes";
 import { useHintedWalletClient } from "@/components/wallet-hint/useHintedWalletClient";
 import { useViemReadContract } from "@/hooks/useViemReadContract";
@@ -168,7 +168,7 @@ export const useNoteKeys = (options?: {
 }) => {
   const readsEnabled = options?.enabled ?? true;
   const { address } = useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const publicClient = usePublicClient({ chainId });
   const queryClient = useQueryClient();
   const { data: walletClient } = useHintedWalletClient();

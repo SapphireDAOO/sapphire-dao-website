@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 import {
   GOVERNABLE_CONTRACTS,
   GovernableFunction,
@@ -28,7 +28,7 @@ interface ProposeFormProps {
 
 export default function ProposeForm({ onSuccess, onApplyLogs }: ProposeFormProps) {
   const { address } = useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const { data: walletClient } = useHintedWalletClient();
   const publicClient = usePublicClient({ chainId });
 

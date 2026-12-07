@@ -4,7 +4,7 @@ import { client } from "@/services/graphql/client";
 import { userInvoiceTotalsQuery } from "@/services/graphql/userQueries";
 import { sortState } from "@/lib/invoiceHistory";
 import { getContractInvoiceIdBigInt } from "@/lib/invoiceIdentifiers";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 
 const TOTALS_PAGE_SIZE = 1000;
 // Live invoice events are laid over these totals on the dashboard, so the
@@ -133,7 +133,7 @@ export const useInvoiceTotals = ({
   enabled?: boolean;
 }) => {
   const { address, chain } = useConnection();
-  const chainId = chain?.id ?? BASE_SEPOLIA;
+  const chainId = chain?.id ?? DEFAULT_CHAIN;
 
   return useQuery({
     ...invoiceTotalsQuery(chainId, address, isIntermediated),

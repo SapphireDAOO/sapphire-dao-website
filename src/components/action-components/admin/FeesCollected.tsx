@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Loader2, RefreshCw } from "lucide-react";
-import { BASE_SEPOLIA, getKnownPaymentToken } from "@/constants";
+import { DEFAULT_CHAIN, getKnownPaymentToken } from "@/constants";
 import { useFeeBalances } from "@/hooks/useFeeBalances";
 import { formatTokenAmount } from "@/lib/formatUtils";
 import {
@@ -22,7 +22,7 @@ import {
 } from "@/components/action-components/multisig/decodeCalldata";
 
 export default function FeesCollected() {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const { tokens, sweeps, truncated, isLoading, error, notIndexed, refresh } =
     useFeeBalances();
 

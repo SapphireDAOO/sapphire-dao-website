@@ -1,4 +1,4 @@
-import { BASE_SEPOLIA, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
+import { DEFAULT_CHAIN, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
 import { useConnection, useChainId } from "wagmi";
 import { Address, formatEther } from "viem";
 import { PaymentProcessorStorage } from "@/abis/PaymentProcessorStorage";
@@ -8,7 +8,7 @@ import { useViemBalance } from "./useViemBalance";
 export const useGetBalance = () => {
   const { address } = useConnection();
 
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
 
   const {
     data: intermediatedOperatorAddress,

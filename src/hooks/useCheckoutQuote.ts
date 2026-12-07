@@ -5,7 +5,7 @@ import { useConnection, useChainId } from "wagmi";
 import { erc20Abi, formatUnits, type Abi, type Address } from "viem";
 import { intermediatedPaymentProcessor } from "@/abis/IntermediatedPaymentProcessor";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   DEFAULT_BLOCK_POLLING_INTERVAL_MS,
   INTERMEDIATED_PAYMENT_PROCESSOR,
   RATE_WINDOW_MS,
@@ -43,7 +43,7 @@ export const useCheckoutQuote = (
   invoice: InvoiceDetails,
   isMetaInvoice: boolean,
 ) => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const { address } = useConnection();
 
   const {

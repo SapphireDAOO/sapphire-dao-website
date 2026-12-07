@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useChainId, usePublicClient } from "wagmi";
 import { type Address, type Log, parseEventLogs } from "viem";
 import { Multisig } from "@/abis/MultiSig";
-import { BASE_SEPOLIA, MULTISIG_CONTRACT } from "@/constants";
+import { DEFAULT_CHAIN, MULTISIG_CONTRACT } from "@/constants";
 import { client } from "@/services/graphql/client";
 import {
   MULTISIG_WALLET_QUERY,
@@ -53,7 +53,7 @@ const mergeIndexedTransaction = (
 const ERROR_BACKOFF_MS = 15_000;
 
 export const useMultiSigData = () => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const walletId = MULTISIG_CONTRACT[chainId]?.toLowerCase();
   const contractAddress = MULTISIG_CONTRACT[chainId] as Address | undefined;
   const publicClient = usePublicClient({ chainId });

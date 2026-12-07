@@ -11,7 +11,7 @@ import {
   ContractLoadingContext,
   InvoiceStateContext,
 } from "@/context/contract-context";
-import { BASE_SEPOLIA, MAX_NOTE_LENGTH, ZERO_ADDRESS } from "@/constants";
+import { DEFAULT_CHAIN, MAX_NOTE_LENGTH, ZERO_ADDRESS } from "@/constants";
 import type { TokenData } from "@/model/model";
 import { formatDurationSeconds } from "@/utils";
 import { useGetInvoiceData } from "@/hooks/useGetInvoiceData";
@@ -111,7 +111,7 @@ const toWei = (price: InvoiceLike["price"]): bigint | undefined => {
 
 const PayFlow = ({ invoiceId }: { invoiceId: bigint }) => {
   const { address } = useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const publicClient = usePublicClient();
   const router = useRouter();
 

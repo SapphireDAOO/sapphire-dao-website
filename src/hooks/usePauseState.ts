@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useChainId, usePublicClient } from "wagmi";
 import type { AbiEvent, Address } from "viem";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   PAYMENT_PROCESSOR_STORAGE,
 } from "@/constants";
@@ -41,7 +41,7 @@ const EMPTY: PauseSnapshot = { state: null, actions: [] };
 const nowSeconds = () => Math.floor(Date.now() / 1000).toString();
 
 export const usePauseState = () => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const publicClient = usePublicClient({ chainId });
   const queryClient = useQueryClient();
   const contractAddress = PAYMENT_PROCESSOR_STORAGE[chainId] as

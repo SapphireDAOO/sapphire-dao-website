@@ -12,7 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { NoteLength } from "@/components/NoteLength";
-import { MAX_NOTE_LENGTH, MINIMUM_INVOICE_VALUE } from "@/constants";
+import { DEFAULT_CHAIN, MAX_NOTE_LENGTH, MINIMUM_INVOICE_VALUE } from "@/constants";
 import { formatDurationSeconds } from "@/utils";
 import { useGetFeeRate } from "@/hooks/useGetFeeRate";
 import { useEscrowHoldPeriod } from "@/hooks/useEscrowHoldPeriod";
@@ -34,7 +34,7 @@ import { copyText } from "@/lib/clipboard";
 import { useNoteKeys } from "@/hooks/useNoteKeys";
 import { MessagingKey } from "@/components/action-components/notes/MessagingKey";
 import React from "react";
-import { BASE_SEPOLIA, SIMPLE_PAYMENT_PROCESSOR } from "@/constants";
+import { SIMPLE_PAYMENT_PROCESSOR } from "@/constants";
 import {
   AddressLink,
   DetailRow,
@@ -182,7 +182,7 @@ export default function CreateInvoiceDialog() {
   const { createInvoice } = useContext(ContractActionsContext);
   const isLoading = useContext(ContractLoadingContext);
 
-  const contractAddress = SIMPLE_PAYMENT_PROCESSOR[chainId || BASE_SEPOLIA];
+  const contractAddress = SIMPLE_PAYMENT_PROCESSOR[chainId || DEFAULT_CHAIN];
 
   const minimumEth = formatEther(MINIMUM_INVOICE_VALUE);
 

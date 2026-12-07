@@ -15,7 +15,7 @@ import { Loader2, ExternalLink } from "lucide-react";
 import { type Log, Hex } from "viem";
 import { MultiSigTransaction } from "@/model/multisig";
 import { useHasApproved } from "@/hooks/useHasApproved";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 import {
   approveMultiSigTransaction,
   executeMultiSigTransaction,
@@ -58,7 +58,7 @@ export default function TransactionDetail({
   onApplyLogs,
 }: Props) {
   const { address } = useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const { data: walletClient } = useHintedWalletClient();
   const publicClient = usePublicClient({ chainId });
 

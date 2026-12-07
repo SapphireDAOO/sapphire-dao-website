@@ -4,7 +4,7 @@ import { useIsWindowVisible } from "./useIsWindowVisible";
 import { client } from "@/services/graphql/client";
 import { userInvoicesPageQuery } from "@/services/graphql/userQueries";
 import { Invoice } from "@/model/model";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 import { getLastActionTime } from "@/lib/invoiceHistory";
 import {
   transformSimple,
@@ -77,7 +77,7 @@ export function usePagedInvoiceQuery({
   enabled = true,
 }: Params): Result {
   const { address, chain } = useConnection();
-  const chainId = chain?.id ?? BASE_SEPOLIA;
+  const chainId = chain?.id ?? DEFAULT_CHAIN;
   const isWindowVisible = useIsWindowVisible();
 
   const cacheKey = address

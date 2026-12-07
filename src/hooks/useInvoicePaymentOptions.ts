@@ -5,7 +5,7 @@ import { useChainId, usePublicClient } from "wagmi";
 import type { Address } from "viem";
 import { intermediatedPaymentProcessor } from "@/abis/IntermediatedPaymentProcessor";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   INTERMEDIATED_PAYMENT_PROCESSOR,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
@@ -23,7 +23,7 @@ export const useInvoicePaymentOptions = (
   invoiceId: bigint | undefined,
   isMetaInvoice: boolean,
 ) => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const publicClient = usePublicClient({ chainId });
   const address = INTERMEDIATED_PAYMENT_PROCESSOR[chainId] as
     Address | undefined;

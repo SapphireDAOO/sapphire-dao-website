@@ -1,6 +1,6 @@
 import type { Address, Chain } from "viem";
 import { deserialize } from "wagmi";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 
 type RememberedAccount = {
   address: Address;
@@ -48,7 +48,7 @@ export const captureRememberedAccount = (chains: readonly Chain[]) => {
     const chain = chains.find((c) => c.id === connection?.chainId);
     remembered = {
       address,
-      chainId: chain?.id ?? BASE_SEPOLIA,
+      chainId: chain?.id ?? DEFAULT_CHAIN,
       connectorId: connection?.connector?.id,
     };
     snapshot = remembered;

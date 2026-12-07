@@ -15,7 +15,7 @@ import { useNoteKeys, fetchNotePublicKey } from "@/hooks/useNoteKeys";
 import { useSignIn } from "@/components/SignInProvider";
 import { unixToGMT } from "@/utils";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   NOTES_CONTRACT,
   NOTES_SIGNER_ADDRESS,
 } from "@/constants";
@@ -95,7 +95,7 @@ export const useInvoiceNotes = (
   const isEnabled = options?.enabled ?? true;
   const counterparty = options?.counterparty;
   const { address, chain } = useConnection();
-  const chainId = chain?.id || BASE_SEPOLIA;
+  const chainId = chain?.id || DEFAULT_CHAIN;
   const publicClient = usePublicClient({ chainId });
 
   const [notes, setNotes] = useState<ThreadNote[]>([]);

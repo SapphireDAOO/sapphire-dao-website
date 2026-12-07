@@ -1,15 +1,15 @@
-import { PAYMENT_PROCESSOR_STORAGE } from "@/constants";
+import { DEFAULT_CHAIN, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
 
 import { useChainId } from "wagmi";
 import { PaymentProcessorStorage } from "@/abis/PaymentProcessorStorage";
 import { useViemReadContract } from "./useViemReadContract";
-import { BASE_SEPOLIA, ONE_DAY_MS } from "@/constants";
+import { ONE_DAY_MS } from "@/constants";
 
 /** Pass `enabled: false` to hold the read until the rate is needed. */
 export const useGetFeeRate = ({
   enabled = true,
 }: { enabled?: boolean } = {}) => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
 
   const { data, refetch, isLoading } = useViemReadContract({
     abi: PaymentProcessorStorage,

@@ -1,5 +1,5 @@
 import { paymentProcessor } from "@/abis/PaymentProcessor";
-import { BASE_SEPOLIA, ONE_DAY_MS, SIMPLE_PAYMENT_PROCESSOR } from "@/constants";
+import { DEFAULT_CHAIN, ONE_DAY_MS, SIMPLE_PAYMENT_PROCESSOR } from "@/constants";
 import { useChainId } from "wagmi";
 import { useViemReadContract } from "./useViemReadContract";
 
@@ -7,7 +7,7 @@ import { useViemReadContract } from "./useViemReadContract";
 export const useEscrowHoldPeriod = ({
   enabled = true,
 }: { enabled?: boolean } = {}) => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const contractAddress = SIMPLE_PAYMENT_PROCESSOR[chainId];
 
   const { data, isLoading } = useViemReadContract<number>({

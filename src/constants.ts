@@ -5,6 +5,8 @@ import { baseSepolia, hardhat, mainnet } from "viem/chains";
 export const MAINNET = mainnet.id;
 export const BASE_SEPOLIA = baseSepolia.id;
 export const LOCALHOST = hardhat.id;
+// The network the app uses until a wallet says otherwise.
+export const DEFAULT_CHAIN = MAINNET;
 export const ONE_SECOND_MS = 1_000;
 export const ONE_DAY_MS = 24 * 60 * 60 * ONE_SECOND_MS;
 export const DEFAULT_QUERY_STALE_TIME_MS = 15 * ONE_SECOND_MS;

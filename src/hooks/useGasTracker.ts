@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useConnection, usePublicClient } from "wagmi";
 import { formatEther, formatGwei } from "viem";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   DEFAULT_BLOCK_POLLING_INTERVAL_MS,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
@@ -35,7 +35,7 @@ const formatGweiLabel = (wei: bigint): string =>
 
 export const useGasTracker = () => {
   const { chain } = useConnection();
-  const chainId = chain?.id ?? BASE_SEPOLIA;
+  const chainId = chain?.id ?? DEFAULT_CHAIN;
   const publicClient = usePublicClient({ chainId });
 
   const {

@@ -2,7 +2,7 @@ import { useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useConnection, useChainId, usePublicClient } from "wagmi";
 import type { AbiEvent, Address } from "viem";
-import { BASE_SEPOLIA, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
+import { DEFAULT_CHAIN, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
 import { PaymentProcessorStorage } from "@/abis/PaymentProcessorStorage";
 import { useViemReadContract } from "./useViemReadContract";
 import { useIsWindowVisible } from "./useIsWindowVisible";
@@ -35,7 +35,7 @@ export const useEmergencyPause = ({
   withDuration = false,
 }: { withDuration?: boolean } = {}) => {
   const { address } = useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const publicClient = usePublicClient({ chainId });
   const queryClient = useQueryClient();
   const isWindowVisible = useIsWindowVisible();

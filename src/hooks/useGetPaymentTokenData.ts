@@ -6,7 +6,7 @@ import { client } from "@/services/graphql/client";
 import { paymentTokenQuery } from "@/services/graphql/queries";
 import { useChainId } from "wagmi";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   ENABLE_SUBGRAPH_PAYMENT_TOKENS,
   getKnownPaymentToken,
 } from "@/constants";
@@ -21,7 +21,7 @@ const tokenCache = new Map<string, TokenData>();
 const inflightRequests = new Map<string, Promise<TokenData>>();
 
 export const useGetPaymentTokenData = (tokenId: string) => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const normalizedTokenId = tokenId?.toLowerCase();
   const cacheKey = `${chainId}:${normalizedTokenId}`;
   const [token, setToken] = useState<TokenData>(() => {

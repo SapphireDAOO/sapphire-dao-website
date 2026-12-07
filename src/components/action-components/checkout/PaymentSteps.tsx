@@ -5,7 +5,7 @@ import { useConnection, useChainId, useConfig, useSwitchChain } from "wagmi";
 import { QRCodeSVG } from "qrcode.react";
 import { CircleCheck, Loader2 } from "lucide-react";
 import type { Hash } from "viem";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 import { formatAddress } from "@/utils";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
@@ -137,7 +137,7 @@ const PaymentSteps = ({
   onTokenChange,
 }: PaymentStepsProps) => {
   const { address, chain, isConnected } = useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const network = useConfig().chains[0];
   const { mutate: switchChain, isPending: isSwitching } = useSwitchChain();
   const { openConnectModal } = useConnectWalletModal();

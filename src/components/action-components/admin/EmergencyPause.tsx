@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
-import { BASE_SEPOLIA } from "@/constants";
+import { DEFAULT_CHAIN } from "@/constants";
 import { useEmergencyPause } from "@/hooks/useEmergencyPause";
 import { usePauseState } from "@/hooks/usePauseState";
 import type { PauseActionType } from "@/services/pauseState";
@@ -34,7 +34,7 @@ const truncateAddress = (address: string | undefined) =>
 
 const EmergencyPause = () => {
   useConnection();
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const { data: walletClient } = useHintedWalletClient();
   const publicClient = usePublicClient({ chainId });
 

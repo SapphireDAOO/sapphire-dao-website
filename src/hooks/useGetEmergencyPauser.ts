@@ -1,6 +1,6 @@
 import { useChainId } from "wagmi";
 import type { Address } from "viem";
-import { BASE_SEPOLIA, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
+import { DEFAULT_CHAIN, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
 import { PaymentProcessorStorage } from "@/abis/PaymentProcessorStorage";
 import { useViemReadContract } from "./useViemReadContract";
 
@@ -8,7 +8,7 @@ import { useViemReadContract } from "./useViemReadContract";
 const PAUSER_STALE_TIME_MS = 60 * 60 * 1_000;
 
 export const useGetEmergencyPauser = () => {
-  const chainId = useChainId() || BASE_SEPOLIA;
+  const chainId = useChainId() || DEFAULT_CHAIN;
 
   const { data, refetch, isLoading } = useViemReadContract<Address>({
     abi: PaymentProcessorStorage,

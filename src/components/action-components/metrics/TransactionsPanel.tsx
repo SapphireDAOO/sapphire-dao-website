@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  BASE_SEPOLIA,
+  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
 } from "@/constants";
@@ -134,7 +134,7 @@ export function TransactionsPanel({
   showType = true,
 }: TransactionsPanelProps) {
   const { chain } = useConnection();
-  const chainId = chain?.id ?? BASE_SEPOLIA;
+  const chainId = chain?.id ?? DEFAULT_CHAIN;
 
   const [page, setPage] = useState(0);
   const defaultSince = useMemo(

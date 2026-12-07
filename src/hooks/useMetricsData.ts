@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useConnection } from "wagmi";
-import { BASE_SEPOLIA, DEFAULT_QUERY_GC_TIME_MS } from "@/constants";
+import { DEFAULT_CHAIN, DEFAULT_QUERY_GC_TIME_MS } from "@/constants";
 import { fetchMetricsSnapshot } from "@/services/metrics/subgraphMetrics";
 import {
   createMetricsSocket,
@@ -82,7 +82,7 @@ export interface UseMetricsDataResult {
 
 export const useMetricsData = (): UseMetricsDataResult => {
   const { chain } = useConnection();
-  const chainId = chain?.id ?? BASE_SEPOLIA;
+  const chainId = chain?.id ?? DEFAULT_CHAIN;
   const queryClient = useQueryClient();
 
   const queryKey = useMemo(() => ["metrics-snapshot", chainId], [chainId]);
