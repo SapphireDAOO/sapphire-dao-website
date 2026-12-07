@@ -15,7 +15,7 @@ export const DEFAULT_QUERY_GC_TIME_MS = ONE_DAY_MS;
 export const RATE_WINDOW_MS = 30 * ONE_SECOND_MS;
 
 // Mirrors the simple processor's MINIMUM_INVOICE_VALUE, which has no getter.
-export const MINIMUM_INVOICE_VALUE = BigInt("5000000000000000");
+export const MINIMUM_INVOICE_VALUE = BigInt("500000000000000");
 
 export const MAX_NOTE_LENGTH = 20;
 export const DEFAULT_BLOCK_POLLING_INTERVAL_MS = 12 * ONE_SECOND_MS;
