@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useState } from "react";
 import { useConnection, useChainId, usePublicClient } from "wagmi";
@@ -173,14 +174,15 @@ export default function GovernancePage() {
             </div>
             <p className="text-sm text-muted-foreground mt-1">
               Contract:{" "}
-              <a
-                href={`https://sepolia.basescan.org/address/${contractAddress}`}
+              <ExplorerLink
+                path="address"
+                value={contractAddress}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary underline font-mono"
               >
                 {formatAddress(contractAddress)}
-              </a>
+              </ExplorerLink>
             </p>
           </div>
 
@@ -229,14 +231,15 @@ export default function GovernancePage() {
                 return (
                   <div key={c.label} className="rounded-md border p-4 space-y-1.5">
                     <p className="font-semibold text-sm">{c.label}</p>
-                    <a
-                      href={`https://sepolia.basescan.org/address/${addr}`}
+                    <ExplorerLink
+                      path="address"
+                      value={addr}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-mono text-primary underline"
                     >
                       {formatAddress(addr)}
-                    </a>
+                    </ExplorerLink>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {c.description}
                     </p>

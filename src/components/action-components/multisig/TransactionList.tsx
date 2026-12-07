@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState } from "react";
 import { type Log } from "viem";
@@ -93,10 +94,10 @@ export default function TransactionList({
   const decodedMap = useMemo(() => {
     const map = new Map<string, ReturnType<typeof decodeMultiSigCalldata>>();
     for (const tx of transactions) {
-      map.set(tx.id, decodeMultiSigCalldata(tx.data));
+      map.set(tx.id, decodeMultiSigCalldata(tx.data, chainId));
     }
     return map;
-  }, [transactions]);
+  }, [transactions, chainId]);
 
   const cancelProposalMap = useMemo(() => {
     const map = new Map<string, MultiSigTransaction>();
@@ -172,15 +173,16 @@ export default function TransactionList({
                         </p>
                       </div>
                     ) : (
-                      <a
-                        href={`https://sepolia.basescan.org/address/${tx.target}`}
+                      <ExplorerLink
+                        path="address"
+                        value={tx.target}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-mono text-xs text-primary underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {formatAddress(tx.target)}
-                      </a>
+                      </ExplorerLink>
                     )}
                   </td>
                   <td className="px-4 py-3">

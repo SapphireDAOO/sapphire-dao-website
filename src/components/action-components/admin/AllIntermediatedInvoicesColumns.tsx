@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 import { ColumnDef } from "@tanstack/react-table";
 import { AllInvoice } from "@/model/model";
 import { formatAddress } from "@/utils";
@@ -74,14 +75,15 @@ const allIntermediatedInvoices: ColumnDef<AllInvoice>[] = [
       return (
         <div className="text-center">
           {sellersAddress ? (
-            <a
-              href={`https://sepolia.basescan.org/address/${sellersAddress}`}
+            <ExplorerLink
+              path="address"
+              value={sellersAddress as string}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline"
             >
               {formatAddress(sellersAddress as string)}
-            </a>
+            </ExplorerLink>
           ) : (
             "-"
           )}
@@ -106,14 +108,15 @@ const allIntermediatedInvoices: ColumnDef<AllInvoice>[] = [
       return (
         <div className="text-center">
           {commissionUrl ? (
-            <a
-              href={`https://sepolia.basescan.org/tx/${commissionUrl}`}
+            <ExplorerLink
+              path="tx"
+              value={commissionUrl as string}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline"
             >
               {formatAddress(commissionUrl as string)}
-            </a>
+            </ExplorerLink>
           ) : (
             "-"
           )}
@@ -134,14 +137,15 @@ const allIntermediatedInvoices: ColumnDef<AllInvoice>[] = [
       return (
         <div className="bold text-center">
           {paymentHash ? (
-            <a
-              href={`https://sepolia.basescan.org/tx/${paymentHash}`}
+            <ExplorerLink
+              path="tx"
+              value={paymentHash as string}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline"
             >
               {formatAddress(paymentHash as string)}
-            </a>
+            </ExplorerLink>
           ) : (
             "-"
           )}
@@ -168,14 +172,15 @@ const allIntermediatedInvoices: ColumnDef<AllInvoice>[] = [
       return (
         <div className="text-center">
           {buyersAddress ? (
-            <a
-              href={`https://sepolia.basescan.org/address/${buyersAddress}`}
+            <ExplorerLink
+              path="address"
+              value={buyersAddress as string}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline"
             >
               {formatAddress(buyersAddress as string)}
-            </a>
+            </ExplorerLink>
           ) : (
             "-"
           )}

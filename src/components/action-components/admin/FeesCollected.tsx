@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { formatUnits } from "viem";
 import { useChainId } from "wagmi";
@@ -90,14 +91,15 @@ export default function FeesCollected() {
                   <TableRow key={token.tokenId}>
                     <TableCell>
                       <div className="font-medium">{token.symbol}</div>
-                      <a
-                        href={`https://sepolia.basescan.org/address/${token.sweepToken}`}
+                      <ExplorerLink
+                        path="address"
+                        value={token.sweepToken}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs font-mono text-primary underline"
                       >
                         {formatAddress(token.sweepToken)}
-                      </a>
+                      </ExplorerLink>
                       {token.sweepToken.toLowerCase() !==
                         token.tokenId.toLowerCase() && (
                         <p className="text-xs text-muted-foreground">
@@ -157,24 +159,26 @@ export default function FeesCollected() {
                         {formatTimestamp(sweep.timestamp)}
                       </TableCell>
                       <TableCell className="font-mono text-xs">
-                        <a
-                          href={`https://sepolia.basescan.org/tx/${sweep.txHash}`}
+                        <ExplorerLink
+                          path="tx"
+                          value={sweep.txHash}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-primary underline"
                         >
                           {formatAddress(sweep.txHash)}
-                        </a>
+                        </ExplorerLink>
                       </TableCell>
                       <TableCell className="font-mono text-xs">
-                        <a
-                          href={`https://sepolia.basescan.org/address/${sweep.destination}`}
+                        <ExplorerLink
+                          path="address"
+                          value={sweep.destination}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-primary underline"
                         >
                           {formatAddress(sweep.destination)}
-                        </a>
+                        </ExplorerLink>
                       </TableCell>
                       <TableCell className="font-mono tabular-nums whitespace-nowrap">
                         {formatUnits(sweep.amount, decimals)}

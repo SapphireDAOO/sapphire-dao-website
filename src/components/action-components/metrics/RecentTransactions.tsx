@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import type { ReactNode } from "react";
 import {
@@ -23,9 +24,6 @@ import type {
   TransactionKind,
 } from "@/services/metrics/types";
 import { useRecentTransactions } from "@/hooks/useRecentTransactions";
-
-const explorerTxUrl = (txHash: string): string =>
-  `https://sepolia.basescan.org/tx/${txHash}`;
 
 type BadgeVariant = "default" | "secondary" | "destructive";
 
@@ -76,8 +74,9 @@ const timeAgo = (unixSeconds: number): string => {
 function TransactionRow({ tx }: { tx: RecentTransaction }) {
   const meta = KIND_META[tx.kind];
   return (
-    <a
-      href={explorerTxUrl(tx.txHash)}
+    <ExplorerLink
+      path="tx"
+      value={tx.txHash}
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-center justify-between rounded-lg bg-secondary/50 p-3 transition-colors hover:bg-secondary"
@@ -107,7 +106,7 @@ function TransactionRow({ tx }: { tx: RecentTransaction }) {
           {timeAgo(tx.timestamp)}
         </div>
       </div>
-    </a>
+    </ExplorerLink>
   );
 }
 

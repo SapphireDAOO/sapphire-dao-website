@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useContext, useEffect, useRef } from "react";
 import {
@@ -7,10 +8,11 @@ import {
 } from "@/context/contract-context";
 import { formatAddress } from "@/utils";
 import {
+  DEFAULT_CHAIN,
   INTERMEDIATED_PAYMENT_PROCESSOR,
   SIMPLE_PAYMENT_PROCESSOR,
 } from "@/constants";
-import { baseSepolia } from "viem/chains";
+import { useChainId } from "wagmi";
 import DataTable from "../dashboard/DataTable";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DashboardHeader from "../dashboard/Header";
@@ -53,14 +55,15 @@ const ContractLink: React.FC<ContractLinkProps> = ({
     <div className="flex flex-col gap-2">
       <span>
         Contract:{" "}
-        <a
-          href={`https://sepolia.basescan.org/address/${address}`}
+        <ExplorerLink
+          path="address"
+          value={address}
           target="_blank"
           rel="noopener noreferrer"
           className="text-primary underline"
         >
           {formatAddress(address)}
-        </a>
+        </ExplorerLink>
       </span>
       {showBalance && <OperatorBalance />}
     </div>
@@ -68,6 +71,7 @@ const ContractLink: React.FC<ContractLinkProps> = ({
 };
 
 const AdminInvoices = () => {
+  const chainId = useChainId() || DEFAULT_CHAIN;
   const { allInvoiceData } = useContext(InvoiceStateContext);
   const { refreshAdminData } = useContext(ContractActionsContext);
   const hasFetchedAdmin = useRef(false);
@@ -94,7 +98,7 @@ const AdminInvoices = () => {
               title="INVOICES"
               rightContent={
                 <ContractLink
-                  address={SIMPLE_PAYMENT_PROCESSOR[baseSepolia.id] as Address}
+                  address={SIMPLE_PAYMENT_PROCESSOR[chainId] as Address}
                   showBalance={false}
                 />
               }
@@ -112,7 +116,7 @@ const AdminInvoices = () => {
               rightContent={
                 <ContractLink
                   address={
-                    INTERMEDIATED_PAYMENT_PROCESSOR[baseSepolia.id] as Address
+                    INTERMEDIATED_PAYMENT_PROCESSOR[chainId] as Address
                   }
                 />
               }
@@ -130,7 +134,7 @@ const AdminInvoices = () => {
               rightContent={
                 <ContractLink
                   address={
-                    INTERMEDIATED_PAYMENT_PROCESSOR[baseSepolia.id] as Address
+                    INTERMEDIATED_PAYMENT_PROCESSOR[chainId] as Address
                   }
                 />
               }

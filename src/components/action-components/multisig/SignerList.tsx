@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { MultiSigSigner } from "@/model/multisig";
 import { Badge } from "@/components/ui/badge";
@@ -17,14 +18,15 @@ export default function SignerList({ signers, threshold }: { signers: MultiSigSi
       <div className="flex flex-wrap gap-2">
         {active.map((s) => (
           <Badge key={s.id} variant="outline" className="font-mono text-xs py-1 px-2">
-            <a
-              href={`https://sepolia.basescan.org/address/${s.address}`}
+            <ExplorerLink
+              path="address"
+              value={s.address}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
               {fmt(s.address)}
-            </a>
+            </ExplorerLink>
           </Badge>
         ))}
       </div>

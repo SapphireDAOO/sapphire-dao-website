@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import {
   Card,
@@ -10,9 +11,6 @@ import { Wallet, ExternalLink } from "lucide-react";
 import { formatAddress } from "@/lib/formatUtils";
 import { METRIC_PLACEHOLDER } from "./formatMetric";
 import { useWalletBalances } from "@/hooks/useWalletBalances";
-
-const explorerAddressUrl = (address: string): string =>
-  `https://sepolia.basescan.org/address/${address}`;
 
 export function WalletBalances() {
   const { items } = useWalletBalances();
@@ -35,15 +33,17 @@ export function WalletBalances() {
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">{item.name}</span>
                 {item.address && (
-                  <a
-                    href={explorerAddressUrl(item.address)}
+                  <ExplorerLink
+                    path="address"
+                    value={item.address}
+                    hideWithoutExplorer
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View ${item.name} on the block explorer`}
                     className="text-muted-foreground transition hover:text-foreground"
                   >
                     <ExternalLink className="h-3 w-3" />
-                  </a>
+                  </ExplorerLink>
                 )}
               </div>
               <span className="font-mono text-xs text-muted-foreground">

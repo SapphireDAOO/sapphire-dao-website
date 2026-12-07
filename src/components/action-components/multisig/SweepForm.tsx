@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState } from "react";
 import { formatUnits, parseUnits, type Address, type Log } from "viem";
@@ -251,14 +252,15 @@ function SweepPreview({
             key={source.address}
             className="flex items-center justify-between text-xs font-mono"
           >
-            <a
-              href={`https://sepolia.basescan.org/address/${source.address}`}
+            <ExplorerLink
+              path="address"
+              value={source.address}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline"
             >
               {formatAddress(source.address)}
-            </a>
+            </ExplorerLink>
             <span>
               {formatUnits(source.amount, token.decimals)}
               {!source.drained && (

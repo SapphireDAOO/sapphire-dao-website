@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -17,9 +18,6 @@ import { formatUsd } from "./formatMetric";
 
 const PAGE_SIZE = 12;
 const WINDOW_DAYS = 30;
-
-const explorerTxUrl = (txHash: string): string =>
-  `https://sepolia.basescan.org/tx/${txHash}`;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -98,14 +96,15 @@ export function FeesPaidPanel() {
                         <Field label="USD">{formatUsd(fee.amountUsd)}</Field>
                         <Field label="Time">{unixToGMT(fee.timestamp)}</Field>
                         <Field label="Tx">
-                          <a
-                            href={explorerTxUrl(fee.txHash)}
+                          <ExplorerLink
+                            path="tx"
+                            value={fee.txHash}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="font-mono text-primary underline hover:text-primary/80"
                           >
                             {formatAddress(fee.txHash)}
-                          </a>
+                          </ExplorerLink>
                         </Field>
                       </CardContent>
                     </Card>

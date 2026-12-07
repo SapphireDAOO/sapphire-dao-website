@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useState, useEffect, useRef } from "react";
 import { useConnection, useChainId, usePublicClient } from "wagmi";
@@ -116,7 +117,7 @@ export default function TransactionDetail({
 
   if (!tx) return null;
 
-  const decoded = decodeMultiSigCalldata(tx.data);
+  const decoded = decodeMultiSigCalldata(tx.data, chainId);
   const remaining = Math.max(0, threshold - localApprovalCount);
   const isTerminal = localStatus === "EXECUTED" || localStatus === "CANCELED";
 
@@ -228,15 +229,16 @@ export default function TransactionDetail({
           </Row>
 
           <Row label="Target">
-            <a
-              href={`https://sepolia.basescan.org/address/${tx.target}`}
+            <ExplorerLink
+              path="address"
+              value={tx.target}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline flex items-center gap-1 font-mono"
             >
               {formatAddress(tx.target)}
               <ExternalLink className="h-3 w-3" />
-            </a>
+            </ExplorerLink>
           </Row>
 
           {decoded ? (
@@ -280,15 +282,16 @@ export default function TransactionDetail({
           </Row>
 
           <Row label="Proposer">
-            <a
-              href={`https://sepolia.basescan.org/address/${tx.proposer}`}
+            <ExplorerLink
+              path="address"
+              value={tx.proposer}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline flex items-center gap-1 font-mono"
             >
               {formatAddress(tx.proposer)}
               <ExternalLink className="h-3 w-3" />
-            </a>
+            </ExplorerLink>
           </Row>
           <Row label="Proposed At">{formatTimestamp(tx.proposedAt)}</Row>
 
@@ -297,15 +300,16 @@ export default function TransactionDetail({
               <Row label="Executed At">{formatTimestamp(tx.executedAt)}</Row>
               {tx.executor && (
                 <Row label="Executor">
-                  <a
-                    href={`https://sepolia.basescan.org/address/${tx.executor}`}
+                  <ExplorerLink
+                    path="address"
+                    value={tx.executor}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary underline flex items-center gap-1 font-mono"
                   >
                     {formatAddress(tx.executor)}
                     <ExternalLink className="h-3 w-3" />
-                  </a>
+                  </ExplorerLink>
                 </Row>
               )}
             </>

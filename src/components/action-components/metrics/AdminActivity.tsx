@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,9 +23,6 @@ import { decodeMultiSigCalldata } from "@/components/action-components/multisig/
 import { unixToGMT } from "@/utils";
 
 const PAGE_SIZE = 10;
-
-const explorerTxUrl = (txHash: string): string =>
-  `https://sepolia.basescan.org/tx/${txHash}`;
 
 type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
 
@@ -98,7 +96,7 @@ export function AdminActivity() {
         }
 
         const { tx } = item;
-        const call = decodeMultiSigCalldata(tx.data);
+        const call = decodeMultiSigCalldata(tx.data, chainId);
         const args = call?.params
           .map((p) => `${p.label} ${p.value}`)
           .join(", ");
@@ -118,7 +116,7 @@ export function AdminActivity() {
           detail: `${tx.approvalCount} approvals`,
         };
       }),
-    [data],
+    [data, chainId],
   );
 
   const hasNext = data?.hasNext ?? false;
@@ -150,9 +148,10 @@ export function AdminActivity() {
           </div>
         ) : (
           rows.map((row) => (
-            <a
+            <ExplorerLink
               key={row.key}
-              href={explorerTxUrl(row.txHash)}
+              path="tx"
+              value={row.txHash}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start justify-between rounded-lg bg-secondary/50 p-3 transition-colors hover:bg-secondary"
@@ -184,7 +183,7 @@ export function AdminActivity() {
                   </div>
                 )}
               </div>
-            </a>
+            </ExplorerLink>
           ))
         )}
 

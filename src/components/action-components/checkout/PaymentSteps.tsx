@@ -9,7 +9,7 @@ import { DEFAULT_CHAIN } from "@/constants";
 import { formatAddress } from "@/utils";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
-import { getChainById } from "@/services/blockchain/utils";
+import { getExplorer } from "@/lib/explorer";
 import { formatTokenAmount } from "@/hooks/useCheckoutQuote";
 import {
   CheckoutColumns,
@@ -171,7 +171,7 @@ const PaymentSteps = ({
 
   const format = (value: bigint, roundUp = false) =>
     `${formatTokenAmount(value, decimals, roundUp)} ${symbol}`;
-  const explorer = getChainById(chainId).blockExplorers?.default;
+  const explorer = getExplorer(chainId);
   const txUrl = explorer && txHash ? `${explorer.url}/tx/${txHash}` : undefined;
 
   const pay = async () => {

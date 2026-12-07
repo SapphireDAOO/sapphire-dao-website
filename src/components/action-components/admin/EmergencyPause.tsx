@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useCallback, useState } from "react";
 import { useConnection, useChainId, usePublicClient } from "wagmi";
@@ -139,14 +140,15 @@ const EmergencyPause = () => {
               {LAST_ACTION_LABEL[lastAction] ?? "Last action"}:
             </span>
             {pauseState?.lastActionBy && (
-              <a
-                href={`https://sepolia.basescan.org/address/${pauseState.lastActionBy}`}
+              <ExplorerLink
+                path="address"
+                value={pauseState.lastActionBy}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-mono text-primary underline"
               >
                 {truncateAddress(pauseState.lastActionBy)}
-              </a>
+              </ExplorerLink>
             )}
             {pauseState?.lastActionAt && (
               <span className="text-xs text-muted-foreground">
@@ -154,15 +156,16 @@ const EmergencyPause = () => {
               </span>
             )}
             {pauseState?.lastActionTx && (
-              <a
-                href={`https://sepolia.basescan.org/tx/${pauseState.lastActionTx}`}
+              <ExplorerLink
+                path="tx"
+                value={pauseState.lastActionTx}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs text-primary underline"
               >
                 tx
                 <ExternalLink className="h-3 w-3" />
-              </a>
+              </ExplorerLink>
             )}
           </p>
         ) : (
@@ -170,14 +173,15 @@ const EmergencyPause = () => {
             <span className="text-muted-foreground">Emergency Pauser: </span>
             <span className="font-mono text-primary">
               {emergencyPauser ? (
-                <a
-                  href={`https://sepolia.basescan.org/address/${emergencyPauser}`}
+                <ExplorerLink
+                  path="address"
+                  value={emergencyPauser}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary underline"
                 >
                   {truncateAddress(emergencyPauser)}
-                </a>
+                </ExplorerLink>
               ) : (
                 "Loading..."
               )}

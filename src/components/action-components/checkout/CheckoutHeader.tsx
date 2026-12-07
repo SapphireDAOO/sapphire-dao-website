@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
 import { formatAddress } from "@/utils";
 import type { TokenData } from "@/model/model";
 import { DEFAULT_CHAIN, RATE_WINDOW_MS } from "@/constants";
-import { getChainById } from "@/services/blockchain/utils";
+import { getExplorer } from "@/lib/explorer";
 import { useSharedSecondTicker } from "@/hooks/useSharedSecondTicker";
 import { formatTokenAmount } from "@/hooks/useCheckoutQuote";
 import {
@@ -97,7 +97,7 @@ export type AmountDueProps = {
 /** Who issued the invoice: shortened and linked so it can be checked, not copied. */
 const SellerAddress = ({ address }: { address: string }) => {
   const chainId = useChainId() || DEFAULT_CHAIN;
-  const explorer = getChainById(chainId).blockExplorers?.default;
+  const explorer = getExplorer(chainId);
   const short = formatAddress(address);
 
   return (

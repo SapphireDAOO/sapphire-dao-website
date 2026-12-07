@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -35,9 +36,6 @@ const KIND_META: Record<TransactionKind, { label: string; badge: BadgeVariant }>
 
 const PAGE_SIZE = 12;
 const WINDOW_DAYS = 30;
-
-const explorerTxUrl = (txHash: string): string =>
-  `https://sepolia.basescan.org/tx/${txHash}`;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -110,14 +108,15 @@ function TransactionCard({
         <Field label="Source">{tx.source}</Field>
         <Field label="Time">{unixToGMT(tx.timestamp)}</Field>
         <Field label="Tx">
-          <a
-            href={explorerTxUrl(tx.txHash)}
+          <ExplorerLink
+            path="tx"
+            value={tx.txHash}
             target="_blank"
             rel="noopener noreferrer"
             className="font-mono text-primary underline hover:text-primary/80"
           >
             {formatAddress(tx.txHash)}
-          </a>
+          </ExplorerLink>
         </Field>
       </CardContent>
     </Card>

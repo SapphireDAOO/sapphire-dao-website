@@ -1,6 +1,7 @@
 import { decodeFunctionData, formatEther, formatUnits, Hex } from "viem";
 import { Sweeper } from "@/abis/Sweeper";
 import { KNOWN_PAYMENT_TOKENS, WETH_CONTRACT } from "@/constants";
+import { getExplorerUrl } from "@/lib/explorer";
 import { DECODABLE_CONTRACTS } from "./governableFunctions";
 
 export interface DecodedCall {
@@ -36,9 +37,6 @@ function formatParamValue(value: unknown, kind: string): string {
   return String(value);
 }
 
-const explorerAddress = (address: string) =>
-  `https://sepolia.basescan.org/address/${address}`;
-
 function resolveToken(address: string): { name: string; decimals: number } | null {
   const lower = address.toLowerCase();
 
@@ -57,7 +55,7 @@ function resolveToken(address: string): { name: string; decimals: number } | nul
   return null;
 }
 
-function decodeSweepCall(hex: Hex): DecodedCall | null {
+function decodeSweepCall(hex: Hex, chainId: number): DecodedCall | null {
   let decoded;
   try {
     decoded = decodeFunctionData({ abi: Sweeper, data: hex });
@@ -82,7 +80,7 @@ function decodeSweepCall(hex: Hex): DecodedCall | null {
       {
         label: "Token",
         value: known ? known.name : truncateHex(token),
-        href: explorerAddress(token),
+        href: getExplorerUrl(chainId, "address", token),
       },
       { label: "Fee receivers", value: String(from.length) },
       {
@@ -94,17 +92,17 @@ function decodeSweepCall(hex: Hex): DecodedCall | null {
       {
         label: "Destination",
         value: truncateHex(destination),
-        href: explorerAddress(destination),
+        href: getExplorerUrl(chainId, "address", destination),
       },
     ],
   };
 }
 
-export function decodeMultiSigCalldata(data: string): DecodedCall | null {
+export function decodeMultiSigCalldata(data: string, chainId: number): DecodedCall | null {
   if (!data || data === "0x" || data.length < 10) return null;
   const hex = data as Hex;
 
-  const sweep = decodeSweepCall(hex);
+  const sweep = decodeSweepCall(hex, chainId);
   if (sweep) return sweep;
 
   for (const contract of DECODABLE_CONTRACTS) {
@@ -132,7 +130,7 @@ export function decodeMultiSigCalldata(data: string): DecodedCall | null {
           const raw = args[i];
           const href =
             p.kind === "address" && typeof raw === "string"
-              ? `https://sepolia.basescan.org/address/${raw}`
+              ? getExplorerUrl(chainId, "address", raw)
               : undefined;
           return { label: p.label, value: formatParamValue(raw, p.kind), href };
         });

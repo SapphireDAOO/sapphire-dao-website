@@ -1,4 +1,5 @@
 "use client";
+import ExplorerLink from "@/components/ui/explorer-link";
 
 import { ArrowUpRight, ChevronDown, Clock, Copy } from "lucide-react";
 import { toast } from "sonner";
@@ -194,8 +195,9 @@ const linkClass =
 export const AddressLink = ({ address }: { address?: string }) => {
   if (!address) return <span className="text-muted-foreground">—</span>;
   return (
-    <a
-      href={`https://sepolia.basescan.org/address/${address}`}
+    <ExplorerLink
+      path="address"
+      value={address}
       target="_blank"
       rel="noopener noreferrer"
       className={linkClass}
@@ -204,13 +206,14 @@ export const AddressLink = ({ address }: { address?: string }) => {
     >
       {formatAddress(address)}
       <ArrowUpRight className="size-3" aria-hidden="true" />
-    </a>
+    </ExplorerLink>
   );
 };
 
 export const TxLink = ({ hash }: { hash: string }) => (
-  <a
-    href={`https://sepolia.basescan.org/tx/${hash}`}
+  <ExplorerLink
+    path="tx"
+    value={hash}
     target="_blank"
     rel="noopener noreferrer"
     className={linkClass}
@@ -219,7 +222,7 @@ export const TxLink = ({ hash }: { hash: string }) => (
   >
     {formatAddress(hash)}
     <ArrowUpRight className="size-3" aria-hidden="true" />
-  </a>
+  </ExplorerLink>
 );
 
 export const CopyValue = ({
