@@ -65,7 +65,10 @@ const lookUpTokenPrices = async (
   chainId: number,
   signal?: AbortSignal,
 ): Promise<boolean> => {
-  const symbols = (KNOWN_PAYMENT_TOKENS[chainId] ?? []).map((t) => t.name);
+  // Only ETH is priced for now; the API refuses a request with any other token.
+  const symbols = (KNOWN_PAYMENT_TOKENS[chainId] ?? [])
+    .filter((t) => t.id.toLowerCase() === ZERO_ADDRESS.toLowerCase())
+    .map((t) => t.name);
   const prices = await fetchUsdPrices(symbols, signal);
   if (Object.keys(prices).length === 0) return false;
 
