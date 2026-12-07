@@ -1,7 +1,8 @@
 import type { ErrorMessages, TokenData } from "./model/model";
 import type { Address } from "viem";
-import { baseSepolia, hardhat } from "viem/chains";
+import { baseSepolia, hardhat, mainnet } from "viem/chains";
 
+export const MAINNET = mainnet.id;
 export const BASE_SEPOLIA = baseSepolia.id;
 export const LOCALHOST = hardhat.id;
 export const ONE_SECOND_MS = 1_000;
@@ -41,21 +42,25 @@ export const CONTRACT_API_URL = (
 export const MAX_FEE_RECEIVERS = 5;
 
 export const PAYMENT_PROCESSOR_STORAGE: Record<number, Address> = {
+  [MAINNET]: "0xFBAb4D9537AA83168Abf73293d2e67D28c41B109",
   [BASE_SEPOLIA]: "0x58422C5A8959502a2304b2AfF97dAebF30262CA6",
   [LOCALHOST]: "0x9209Fb3710015c3b4c780cef605322457c7C863c",
 };
 
 export const SIMPLE_PAYMENT_PROCESSOR: Record<number, Address> = {
+  [MAINNET]: "0xC92005794f3618045fCEe8a4d9A99546E2a115D0",
   [BASE_SEPOLIA]: "0xbCd3f9AB4e0b09044053102A353C0B710106e08a",
   [LOCALHOST]: "0x75c0f4a0aF42101E64B493B71cEFEbC359B90F25",
 };
 
 export const INTERMEDIATED_PAYMENT_PROCESSOR: Record<number, Address> = {
+  [MAINNET]: "0xa356689d21950Fe905854421449447e2719CFfd0",
   [BASE_SEPOLIA]: "0x72AD25c3AED936120842B4b2dBcD28744bb412Ed",
   [LOCALHOST]: "0xcDEf5a4084d380CAbf0AD88421843dCb1b1a1298",
 };
 
 export const MULTISIG_CONTRACT: Record<number, Address> = {
+  [MAINNET]: "0x21Fd38bd2169Bf4A7cbB1Aeb9028cDA689Ce15B3",
   [BASE_SEPOLIA]: "0xf2EDEf709357e6587DC9600B58A34DA3d54369d1",
   [LOCALHOST]: "0xEE79d9E7EDBEf7c927A6A58EBc2a3b4c927C1384",
 };
@@ -64,6 +69,7 @@ export const MULTISIG_CONTRACT: Record<number, Address> = {
 export const CONTRACT_MINIMUM_THRESHOLD = 2;
 
 export const NOTES_CONTRACT: Record<number, Address> = {
+  [MAINNET]: "0x0655311537281074Da2b26D511d2D882e4880655",
   [BASE_SEPOLIA]: "0x934fa7109ff129Cb70997B6be330401fa5946671",
   [LOCALHOST]: "0xce270FA8D222300a2148477f924669d4b3a0523e",
 };
@@ -75,11 +81,13 @@ export const MOCK_USDC_CONTRACT: Record<number, Address> = {
 
 // Must match the processors' `weth()`.
 export const WETH_CONTRACT: Record<number, Address> = {
+  [MAINNET]: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
   [BASE_SEPOLIA]: "0x4200000000000000000000000000000000000006",
   [LOCALHOST]: "0x4a1E2AB38b64a82ef43fe3fD5921E915BfA4920c",
 };
 
 export const SWEEPER_CONTRACT: Record<number, Address> = {
+  [MAINNET]: "0x91201b4EA54a73a6785b67913400EaA596eFc113",
   [BASE_SEPOLIA]: "0xCa65Bbd11988Efe078fe98D127cab5145D5050BB",
   [LOCALHOST]: "0x0E078853ef04266c5d09F9cD21DFA761134B13f6",
 };
@@ -150,8 +158,8 @@ export const NOTES_SIGNER_ADDRESS =
   process.env.NEXT_PUBLIC_NOTES_SIGNER_ADDRESS;
 
 export const THE_GRAPH_API_URL: Record<number, string> = {
-  // Pinned rather than `/version/latest`, so a subgraph
-  // publish can't change what the app queries.
+  [MAINNET]:
+    "https://api.studio.thegraph.com/query/100227/payment-processor-indexer/version/latest",
   [BASE_SEPOLIA]:
     process.env.NEXT_PUBLIC_THE_GRAPH_API_URL ??
     "https://api.studio.thegraph.com/query/100227/payment-processor-indexer/version/latest",

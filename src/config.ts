@@ -7,7 +7,7 @@ import {
   type Chain,
   type Transport,
 } from "viem";
-import { baseSepolia, hardhat } from "viem/chains";
+import { baseSepolia, hardhat, mainnet } from "viem/chains";
 import { createConfig, createConnector } from "wagmi";
 import { metaMask, safe, walletConnect } from "wagmi/connectors";
 import { LOCAL_CHAIN_ENABLED } from "@/constants";
@@ -39,6 +39,13 @@ const BASE_SEPOLIA_HTTP =
   process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL ??
   "https://base-sepolia-rpc.publicnode.com";
 
+const MAINNET_WS =
+  process.env.NEXT_PUBLIC_MAINNET_WS_URL ??
+  "wss://ethereum-rpc.publicnode.com";
+const MAINNET_HTTP =
+  process.env.NEXT_PUBLIC_MAINNET_RPC_URL ??
+  "https://ethereum-rpc.publicnode.com";
+
 const LOCAL_WS = process.env.NEXT_PUBLIC_LOCAL_WS_URL ?? "ws://127.0.0.1:8545";
 const LOCAL_HTTP =
   process.env.NEXT_PUBLIC_LOCAL_RPC_URL ?? "http://127.0.0.1:8545";
@@ -55,18 +62,28 @@ const baseSepoliaTransport = fallback(
   },
 );
 
+const mainnetTransport = fallback(
+  [webSocket(MAINNET_WS), http(MAINNET_HTTP)],
+  {
+    rank: false,
+    retryCount: 1,
+  },
+);
+
 const localTransport = fallback([webSocket(LOCAL_WS), http(LOCAL_HTTP)], {
   rank: false,
   retryCount: 1,
 });
 
 const chains: readonly [Chain, ...Chain[]] = withLocalChain
-  ? [baseSepolia, hardhat]
-  : [baseSepolia];
+  ? [baseSepolia, mainnet, hardhat]
+  : [baseSepolia, mainnet];
 
-const transports: Record<number, Transport> = withLocalChain
-  ? { [baseSepolia.id]: baseSepoliaTransport, [hardhat.id]: localTransport }
-  : { [baseSepolia.id]: baseSepoliaTransport };
+const transports: Record<number, Transport> = {
+  [baseSepolia.id]: baseSepoliaTransport,
+  [mainnet.id]: mainnetTransport,
+};
+if (withLocalChain) transports[hardhat.id] = localTransport;
 
 const walletConnectParameters = {
   projectId: walletConnectId,
