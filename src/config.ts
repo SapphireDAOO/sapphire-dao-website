@@ -41,10 +41,10 @@ const BASE_SEPOLIA_HTTP =
 
 const MAINNET_WS =
   process.env.NEXT_PUBLIC_MAINNET_WS_URL ??
-  "wss://ethereum-rpc.publicnode.com";
+  "wss://ethereum-mainnet.core.chainstack.com/ad0db47b031f0a65076a5e6e138fd541";
 const MAINNET_HTTP =
   process.env.NEXT_PUBLIC_MAINNET_RPC_URL ??
-  "https://ethereum-rpc.publicnode.com";
+  "https://ethereum-mainnet.core.chainstack.com/ad0db47b031f0a65076a5e6e138fd541";
 
 const LOCAL_WS = process.env.NEXT_PUBLIC_LOCAL_WS_URL ?? "ws://127.0.0.1:8545";
 const LOCAL_HTTP =
@@ -89,7 +89,7 @@ const walletConnectParameters = {
   projectId: walletConnectId,
   metadata: {
     name: APP_NAME,
-    description: "Invoices and escrow payments on Base",
+    description: "Invoices and escrow payments on Ethereum",
     url: APP_URL,
     icons: [`${APP_URL}/favicon.ico`],
   },

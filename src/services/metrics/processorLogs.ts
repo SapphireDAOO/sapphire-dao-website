@@ -3,6 +3,7 @@ import config from "@/config";
 import {
   SIMPLE_PAYMENT_PROCESSOR,
   INTERMEDIATED_PAYMENT_PROCESSOR,
+  MAINNET,
   BASE_SEPOLIA,
   LOCALHOST,
 } from "@/constants";
@@ -40,7 +41,7 @@ export const subscribeProcessorLogs = (
       ? SIMPLE_PAYMENT_PROCESSOR[chainId]
       : INTERMEDIATED_PAYMENT_PROCESSOR[chainId];
   const publicClient = getPublicClient(config, {
-    chainId: chainId as typeof BASE_SEPOLIA | typeof LOCALHOST,
+    chainId: chainId as typeof MAINNET | typeof BASE_SEPOLIA | typeof LOCALHOST,
   });
   if (!publicClient || !address) return null;
 

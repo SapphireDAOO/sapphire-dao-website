@@ -5,6 +5,7 @@ import {
   SIMPLE_PAYMENT_PROCESSOR,
   INTERMEDIATED_PAYMENT_PROCESSOR,
   ZERO_ADDRESS,
+  MAINNET,
   BASE_SEPOLIA,
   LOCALHOST,
 } from "@/constants";
@@ -32,7 +33,7 @@ export const createMetricsSocket = (
   onStatus?.("connecting");
 
   const publicClient = getPublicClient(config, {
-    chainId: chainId as typeof BASE_SEPOLIA | typeof LOCALHOST,
+    chainId: chainId as typeof MAINNET | typeof BASE_SEPOLIA | typeof LOCALHOST,
   });
   const simpleAddress = SIMPLE_PAYMENT_PROCESSOR[chainId];
   const intermediatedAddress = INTERMEDIATED_PAYMENT_PROCESSOR[chainId];

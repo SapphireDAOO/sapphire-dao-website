@@ -2,18 +2,22 @@
 import { toast } from "sonner";
 import { errorMessages, LOCAL_CHAIN_ENABLED } from "@/constants";
 import { Address, Chain, encodeFunctionData, erc20Abi } from "viem";
-import { baseSepolia, hardhat } from "viem/chains";
+import { baseSepolia, hardhat, mainnet } from "viem/chains";
 import { beginWalletMoment } from "@/components/wallet-hint/walletMomentStore";
 import { isUserRejection, WALLET_CANCELLED } from "@/lib/walletErrors";
 
 // LOCAL_CHAIN_ENABLED, not NODE_ENV: a
 // static export always builds as production.
 const SUPPORTED_CHAINS: Record<number, Chain> = LOCAL_CHAIN_ENABLED
-  ? { [baseSepolia.id]: baseSepolia, [hardhat.id]: hardhat }
-  : { [baseSepolia.id]: baseSepolia };
+  ? {
+      [mainnet.id]: mainnet,
+      [baseSepolia.id]: baseSepolia,
+      [hardhat.id]: hardhat,
+    }
+  : { [mainnet.id]: mainnet, [baseSepolia.id]: baseSepolia };
 
 export const getChainById = (chainId: number): Chain =>
-  SUPPORTED_CHAINS[chainId] ?? baseSepolia;
+  SUPPORTED_CHAINS[chainId] ?? mainnet;
 
 export const fetchGasPrice = async (
   publicClient: any,

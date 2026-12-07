@@ -23,6 +23,7 @@ import { useConnectWalletModal } from "@/components/wallet/ConnectWalletProvider
 import { copyText } from "@/lib/clipboard";
 import { formatAddress } from "@/lib/formatUtils";
 import { cn } from "@/lib/utils";
+import { DEFAULT_CHAIN } from "@/constants";
 
 // Green, not the brand's red "success", so it can't read as an error.
 const CONNECTED_DOT = "bg-emerald-600";
@@ -133,7 +134,7 @@ const ConnectWalletButton = ({
 
         <DropdownMenuSeparator />
 
-        {wrongNetwork && (
+        {chain?.id !== DEFAULT_CHAIN && (
           <DropdownMenuItem
             disabled={isSwitching}
             onSelect={() => switchChain({ chainId: network.id })}

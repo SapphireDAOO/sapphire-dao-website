@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { useOrderedWallets, type WalletOption } from "@/hooks/useOrderedWallets";
 import { isUserRejection } from "@/lib/walletErrors";
+import { DEFAULT_CHAIN } from "@/constants";
 import { cn } from "@/lib/utils";
 
 type ConnectWalletContextValue = { openConnectModal: () => void };
@@ -193,7 +194,7 @@ const ConnectWalletProvider = ({ children }: { children: ReactNode }) => {
       // WalletConnect and MetaMask's app show their own QR code or app prompt.
       setOpen(false);
     }
-    connect({ connector: option.connector }, { onSuccess: close });
+    connect({ connector: option.connector, chainId: DEFAULT_CHAIN }, { onSuccess: close });
   };
 
   const value = useMemo(() => ({ openConnectModal }), [openConnectModal]);
