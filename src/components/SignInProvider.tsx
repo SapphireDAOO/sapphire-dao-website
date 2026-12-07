@@ -10,8 +10,13 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { useConnection, useSignMessage, useSwitchChain } from "wagmi";
-import { BaseError, type Address } from "viem";
+import { useConfig, useConnection, useSignMessage, useSwitchChain } from "wagmi";
+import {
+  BaseError,
+  numberToHex,
+  type Address,
+  type EIP1193Provider,
+} from "viem";
 import { DEFAULT_CHAIN } from "@/constants";
 import { useMountReconnectSettled } from "@/hooks/useMountReconnectSettled";
 import { isUserRejection } from "@/lib/walletErrors";
@@ -58,6 +63,21 @@ const describe = (error: unknown) => {
 // The API only accepts EOA signatures, so a Safe can't sign in.
 const SMART_WALLET_CONNECTORS = new Set(["safe"]);
 
+const injectedMetaMask = () => {
+  const ethereum = (
+    window as typeof window & {
+      ethereum?: EIP1193Provider & {
+        isMetaMask?: boolean;
+        providers?: (EIP1193Provider & { isMetaMask?: boolean })[];
+      };
+    }
+  ).ethereum;
+  return (
+    ethereum?.providers?.find((provider) => provider.isMetaMask) ??
+    (ethereum?.isMetaMask ? ethereum : undefined)
+  );
+};
+
 // Module-level, so a remounted provider can't open a second prompt, and one at
 // a time, so an account change waits for the open prompt instead of stacking.
 let pendingSignIn: { key: string; attempt: Promise<string> } | null = null;
@@ -83,6 +103,7 @@ const SignInProvider = ({
     isConnected,
     status: accountStatus,
   } = useConnection();
+  const config = useConfig();
   const { mutateAsync: signMessageAsync } = useSignMessage();
   const { mutateAsync: switchChainAsync } = useSwitchChain();
   const reconnectSettled = useMountReconnectSettled();
@@ -144,7 +165,7 @@ const SignInProvider = ({
   }, [address, session, syncSession]);
 
   const requestToken = useCallback(
-    (account: Address, onChain: number): Promise<string> => {
+    (account: Address): Promise<string> => {
       const key = account.toLowerCase();
       if (pendingSignIn?.key === key) return pendingSignIn.attempt;
       const previous = pendingSignIn?.attempt.catch(() => undefined);
@@ -154,8 +175,36 @@ const SignInProvider = ({
         .then(async () => {
           const stored = readSession(account)?.token;
           if (stored) return stored;
-          if (onChain !== DEFAULT_CHAIN) {
+
+          const metaMaskProvider =
+            connector?.id === "metaMaskSDK"
+              ? (config._internal.mipd
+                  ?.getProviders()
+                  .find(({ info }) => info.rdns === "io.metamask")?.provider ??
+                injectedMetaMask())
+              : undefined;
+          if (metaMaskProvider) {
+            if (
+              Number(await metaMaskProvider.request({ method: "eth_chainId" })) !==
+              DEFAULT_CHAIN
+            ) {
+              await metaMaskProvider.request({
+                method: "wallet_switchEthereumChain",
+                params: [{ chainId: numberToHex(DEFAULT_CHAIN) }],
+              });
+            }
+            if (
+              Number(await metaMaskProvider.request({ method: "eth_chainId" })) !==
+              DEFAULT_CHAIN
+            ) {
+              throw new Error("Switch your wallet to Ethereum and try again.");
+            }
+          }
+          if ((await connector?.getChainId()) !== DEFAULT_CHAIN) {
             await switchChainAsync({ chainId: DEFAULT_CHAIN });
+            if ((await connector?.getChainId()) !== DEFAULT_CHAIN) {
+              throw new Error("Switch your wallet to Ethereum and try again.");
+            }
           }
           return signIn({
             address: account,
@@ -171,12 +220,12 @@ const SignInProvider = ({
       pendingSignIn = { key, attempt };
       return attempt;
     },
-    [signMessageAsync, switchChainAsync, syncSession],
+    [config, connector, signMessageAsync, switchChainAsync, syncSession],
   );
 
   const promptSignIn = useCallback(
-    (account: Address, onChain: number) => {
-      requestToken(account, onChain).catch((error) => {
+    (account: Address) => {
+      requestToken(account).catch((error) => {
         if (isUserRejection(error)) return;
         console.error("Sign-in failed", error);
         toast.error(describe(error));
@@ -193,12 +242,12 @@ const SignInProvider = ({
     const key = address.toLowerCase();
     if (prompted.has(key) || readSession(address)) return;
     prompted.add(key);
-    promptSignIn(address, chainId);
+    promptSignIn(address);
   }, [address, canSignIn, chainId, promptOnConnect, promptSignIn, walletReady]);
 
   const signInNow = useCallback(() => {
-    if (canSignIn && address && chainId) promptSignIn(address, chainId);
-  }, [address, canSignIn, chainId, promptSignIn]);
+    if (canSignIn && address) promptSignIn(address);
+  }, [address, canSignIn, promptSignIn]);
 
   const withSession = useCallback(
     async <T,>(send: (token: string) => Promise<T>): Promise<T> => {
@@ -213,7 +262,7 @@ const SignInProvider = ({
 
       const token = async () => {
         try {
-          return await requestToken(address, chainId);
+          return await requestToken(address);
         } catch (error) {
           throw new Error(describe(error));
         }
