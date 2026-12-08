@@ -59,6 +59,10 @@ export const MULTISIG_CONTRACT: Record<number, Address> = {
   [LOCALHOST]: "0xEE79d9E7EDBEf7c927A6A58EBc2a3b4c927C1384",
 };
 
+export const ORACLE_MANAGER: Record<number, Address> = {
+  [MAINNET]: "0x4F06a3DC70dE8729e05042dc3cC5Cbc2B32fc71E",
+};
+
 /** MultiSig.sol's MINIMUM_THRESHOLD. */
 export const CONTRACT_MINIMUM_THRESHOLD = 2;
 

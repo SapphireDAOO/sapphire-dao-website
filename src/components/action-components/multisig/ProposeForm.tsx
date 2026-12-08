@@ -37,7 +37,9 @@ export default function ProposeForm({ onSuccess, onApplyLogs }: ProposeFormProps
   const [paramValues, setParamValues] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState("");
 
-  const selectedContract = GOVERNABLE_CONTRACTS.find((c) => c.key === contractKey);
+  // Some contracts are deployed only on some networks.
+  const contracts = GOVERNABLE_CONTRACTS.filter((c) => c.getAddress(chainId));
+  const selectedContract = contracts.find((c) => c.key === contractKey);
   const selectedFn: GovernableFunction | undefined = selectedContract?.functions.find(
     (f) => f.name === fnName,
   );
@@ -102,7 +104,7 @@ export default function ProposeForm({ onSuccess, onApplyLogs }: ProposeFormProps
               <SelectValue placeholder="Select contract" />
             </SelectTrigger>
             <SelectContent>
-              {GOVERNABLE_CONTRACTS.map((c) => (
+              {contracts.map((c) => (
                 <SelectItem key={c.key} value={c.key}>
                   {c.label}
                 </SelectItem>

@@ -1,6 +1,18 @@
-import { encodeFunctionData, Hex, parseEther, parseUnits } from "viem";
-import { MULTISIG_CONTRACT, PAYMENT_PROCESSOR_STORAGE } from "@/constants";
-import { Address } from "viem";
+import {
+  type AbiFunction,
+  type AbiParameter,
+  Address,
+  encodeFunctionData,
+  Hex,
+  parseAbiItem,
+  parseEther,
+  parseUnits,
+} from "viem";
+import {
+  MULTISIG_CONTRACT,
+  ORACLE_MANAGER,
+  PAYMENT_PROCESSOR_STORAGE,
+} from "@/constants";
 
 export type ParamKind =
   | "address"
@@ -13,7 +25,8 @@ export type ParamKind =
   | "uint216"       // invoice ID
   | "uint40"        // unix timestamp (datetime picker)
   | "uint96"        // seconds (hold period, validity duration)
-  | "bps";          // basis points → percentage display
+  | "bps"           // basis points → percentage display
+  | "bool";
 
 export interface FunctionParam {
   name: string;
@@ -26,7 +39,6 @@ export interface GovernableFunction {
   name: string;
   label: string;
   signature: string;
-  inputTypes: string[];
   params: FunctionParam[];
   hint: string;
   docsAnchor?: string;
@@ -34,7 +46,7 @@ export interface GovernableFunction {
 
 export interface GovernableContract {
   label: string;
-  key: "simple" | "intermediated" | "storage" | "multisig";
+  key: "simple" | "intermediated" | "storage" | "oracle" | "multisig";
   getAddress: (chainId: number) => Address;
   docsUrl: string;
   functions: GovernableFunction[];
@@ -60,7 +72,6 @@ export const GOVERNABLE_CONTRACTS: GovernableContract[] = [
         name: "setFeeSigner",
         label: "Set Fee Signer",
         signature: "setFeeSigner(address)",
-        inputTypes: ["address"],
         params: [{ name: "feeSigner", label: "Fee signer address", kind: "address", placeholder: "0x..." }],
         hint:
           "Designates the address whose signature authorizes a per-invoice fee receiver. Invoices cannot be paid with an authorization from any other key.",
@@ -70,7 +81,6 @@ export const GOVERNABLE_CONTRACTS: GovernableContract[] = [
         name: "setIntermediatedPlatformsOperator",
         label: "Set Intermediated Platforms Operator",
         signature: "setIntermediatedPlatformsOperator(address)",
-        inputTypes: ["address"],
         params: [{ name: "operator", label: "Operator address", kind: "address", placeholder: "0x..." }],
         hint:
           "Updates the wallet allowed to call the privileged functions on the intermediated processor, on behalf of intermediated platforms.",
@@ -80,7 +90,6 @@ export const GOVERNABLE_CONTRACTS: GovernableContract[] = [
         name: "setEmergencyPauser",
         label: "Set Emergency Pauser",
         signature: "setEmergencyPauser(address)",
-        inputTypes: ["address"],
         params: [{ name: "emergencyPauser", label: "Emergency pauser address", kind: "address", placeholder: "0x..." }],
         hint:
           "Assigns or revokes the address permitted to trip an emergency pause without waiting for the multisig.",
@@ -90,7 +99,6 @@ export const GOVERNABLE_CONTRACTS: GovernableContract[] = [
         name: "pause",
         label: "Emergency Unlimited Pause",
         signature: "pause()",
-        inputTypes: [],
         params: [],
         hint:
           "Halts every value-moving entrypoint on both processors indefinitely. It holds until it is unpaused; there is no expiry.",
@@ -100,7 +108,6 @@ export const GOVERNABLE_CONTRACTS: GovernableContract[] = [
         name: "unpause",
         label: "Unpause",
         signature: "unpause()",
-        inputTypes: [],
         params: [],
         hint:
           "Lifts an active pause and clears any unresolved emergency pause, returning both processors to normal operation.",
@@ -110,7 +117,6 @@ export const GOVERNABLE_CONTRACTS: GovernableContract[] = [
         name: "approveEmergencyPause",
         label: "Approve Emergency Pause",
         signature: "approveEmergencyPause()",
-        inputTypes: [],
         params: [],
         hint:
           "Converts a running emergency pause into an indefinite one, clearing its timer so it no longer lapses on its own.",
@@ -120,10 +126,30 @@ export const GOVERNABLE_CONTRACTS: GovernableContract[] = [
         name: "transferOwnership",
         label: "Transfer Ownership",
         signature: "transferOwnership(address)",
-        inputTypes: ["address"],
         params: [{ name: "newOwner", label: "New owner address", kind: "address", placeholder: "0x..." }],
         hint:
           "Hands governance of the storage contract to a new owner. Irreversible from here: only the new owner can transfer it onward.",
+      },
+    ],
+  },
+  {
+    label: "OracleManager",
+    key: "oracle",
+    getAddress: (chainId) => ORACLE_MANAGER[chainId],
+    docsUrl: `${DOCS_BASE}/oraclemanager.sol`,
+    functions: [
+      {
+        name: "setPriceFeed",
+        label: "Set Price Feed",
+        signature: "setPriceFeed(address,(address,uint96,bool))",
+        params: [
+          { name: "token", label: "Payment token address", kind: "address", placeholder: "0x..." },
+          { name: "aggregator", label: "Chainlink aggregator address", kind: "address", placeholder: "0x..." },
+          { name: "heartbeat", label: "Heartbeat (seconds)", kind: "uint96", placeholder: "3600" },
+          { name: "allowed", label: "Allowed (true or false)", kind: "bool", placeholder: "true" },
+        ],
+        hint:
+          "Sets the USD price feed for a payment token. Prices older than the heartbeat are rejected, and a token that isn't allowed can't be priced.",
       },
     ],
   },
@@ -141,7 +167,6 @@ export const MULTISIG_ADMIN_CONTRACT: GovernableContract = {
       name: "addSigner",
       label: "Add Signer",
       signature: "addSigner(address)",
-      inputTypes: ["address"],
       params: [{ name: "signer", label: "Signer", kind: "address", placeholder: "0x..." }],
       hint: "Adds an address to the signer set. Proposed like any other action, since the multisig can only administer itself.",
       docsAnchor: "#addsigner",
@@ -150,7 +175,6 @@ export const MULTISIG_ADMIN_CONTRACT: GovernableContract = {
       name: "removeSigner",
       label: "Remove Signer",
       signature: "removeSigner(address)",
-      inputTypes: ["address"],
       params: [{ name: "signer", label: "Signer", kind: "address", placeholder: "0x..." }],
       hint: "Removes an address from the signer set. Rejected if it would leave fewer signers than the threshold requires.",
       docsAnchor: "#removesigner",
@@ -159,7 +183,6 @@ export const MULTISIG_ADMIN_CONTRACT: GovernableContract = {
       name: "updateThreshold",
       label: "Update Threshold",
       signature: "updateThreshold(uint256)",
-      inputTypes: ["uint256"],
       params: [{ name: "newThreshold", label: "New threshold", kind: "uint256", placeholder: "2" }],
       hint: "Changes how many approvals a transaction needs before it can execute.",
       docsAnchor: "#updatethreshold",
@@ -168,7 +191,6 @@ export const MULTISIG_ADMIN_CONTRACT: GovernableContract = {
       name: "cancelTransaction",
       label: "Cancel Transaction",
       signature: "cancelTransaction(bytes32)",
-      inputTypes: ["bytes32"],
       params: [{ name: "txHash", label: "Transaction", kind: "bytes32", placeholder: "0x..." }],
       hint: "Cancels a proposed or approved transaction so it can never execute.",
       docsAnchor: "#canceltransaction",
@@ -181,7 +203,7 @@ export const DECODABLE_CONTRACTS: GovernableContract[] = [
   MULTISIG_ADMIN_CONTRACT,
 ];
 
-function encodeParam(value: string, kind: ParamKind): bigint | string {
+function encodeParam(value: string, kind: ParamKind): bigint | string | boolean {
   switch (kind) {
     case "uint256_eth":
       return parseEther(value);
@@ -197,35 +219,41 @@ function encodeParam(value: string, kind: ParamKind): bigint | string {
     case "bps":
       // Percentage in, basis points out.
       return BigInt(Math.round(parseFloat(value) * 100));
+    case "bool": {
+      const v = value.trim().toLowerCase();
+      if (v !== "true" && v !== "false") throw new Error("Expected true or false");
+      return v === "true";
+    }
     case "address":
     case "bytes32":
       return value;
   }
 }
 
+export const governableAbi = (fn: GovernableFunction): AbiFunction[] => [
+  parseAbiItem(`function ${fn.signature}`) as AbiFunction,
+];
+
+// Params are listed flat, so struct inputs take as many params as they have fields.
+const groupArgs = (inputs: readonly AbiParameter[], flat: unknown[]): unknown[] => {
+  let i = 0;
+  const take = (input: AbiParameter): unknown =>
+    "components" in input ? input.components.map(take) : flat[i++];
+  return inputs.map(take);
+};
+
+export const flattenArgs = (args: readonly unknown[]): unknown[] =>
+  args.flatMap((arg) => (Array.isArray(arg) ? flattenArgs(arg) : [arg]));
+
 export function encodeGovernableCall(
   fn: GovernableFunction,
   paramValues: Record<string, string>,
 ): Hex {
-  const minimalAbi = [
-    {
-      name: fn.name,
-      type: "function" as const,
-      inputs: fn.inputTypes.map((type, i) => ({
-        name: fn.params[i].name,
-        type,
-        internalType: type,
-      })),
-      outputs: [] as [],
-      stateMutability: "nonpayable" as const,
-    },
-  ];
-
-  const args = fn.params.map((p) => encodeParam(paramValues[p.name] ?? "", p.kind));
-
+  const abi = governableAbi(fn);
+  const flat = fn.params.map((p) => encodeParam(paramValues[p.name] ?? "", p.kind));
   return encodeFunctionData({
-    abi: minimalAbi,
+    abi,
     functionName: fn.name,
-    args,
+    args: groupArgs(abi[0].inputs, flat),
   });
 }

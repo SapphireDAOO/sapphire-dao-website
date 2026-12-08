@@ -1,0 +1,192 @@
+export const OracleManager = [
+  {
+    type: "constructor",
+    inputs: [
+      {
+        name: "_paymentProcessorStorageAddress",
+        type: "address",
+        internalType: "address",
+      },
+      {
+        name: "_sequencerUptimeFeed",
+        type: "address",
+        internalType: "address",
+      },
+      { name: "_tokens", type: "address[]", internalType: "address[]" },
+      {
+        name: "_configs",
+        type: "tuple[]",
+        internalType: "struct IOracleManager.PriceFeedConfig[]",
+        components: [
+          {
+            name: "aggregator",
+            type: "address",
+            internalType: "address",
+          },
+          { name: "heartbeat", type: "uint96", internalType: "uint96" },
+          { name: "allowed", type: "bool", internalType: "bool" },
+        ],
+      },
+    ],
+    stateMutability: "nonpayable",
+  },
+  {
+    type: "function",
+    name: "DEFAULT_DECIMAL",
+    inputs: [],
+    outputs: [{ name: "", type: "uint8", internalType: "uint8" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "FEED_DECIMAL",
+    inputs: [],
+    outputs: [{ name: "", type: "uint8", internalType: "uint8" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "PP_STORAGE",
+    inputs: [],
+    outputs: [
+      {
+        name: "",
+        type: "address",
+        internalType: "contract PaymentProcessorStorage",
+      },
+    ],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "SEQUENCER_GRACE_PERIOD",
+    inputs: [],
+    outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "SEQUENCER_UPTIME_FEED",
+    inputs: [],
+    outputs: [{ name: "", type: "address", internalType: "address" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "getUsdPerToken",
+    inputs: [
+      {
+        name: "_paymentToken",
+        type: "address",
+        internalType: "address",
+      },
+    ],
+    outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "getUsdPerTokenBatch",
+    inputs: [
+      {
+        name: "_paymentTokens",
+        type: "address[]",
+        internalType: "address[]",
+      },
+    ],
+    outputs: [
+      { name: "prices", type: "uint256[]", internalType: "uint256[]" },
+      {
+        name: "validUntil",
+        type: "uint256[]",
+        internalType: "uint256[]",
+      },
+    ],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "getValueInCurrency",
+    inputs: [
+      {
+        name: "_paymentToken",
+        type: "address",
+        internalType: "address",
+      },
+      { name: "_amount", type: "uint256", internalType: "uint256" },
+      {
+        name: "_toAggregator",
+        type: "address",
+        internalType: "address",
+      },
+    ],
+    outputs: [
+      { name: "value", type: "uint256", internalType: "uint256" },
+      { name: "validUntil", type: "uint256", internalType: "uint256" },
+    ],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "isSupportedToken",
+    inputs: [{ name: "_token", type: "address", internalType: "address" }],
+    outputs: [{ name: "supported", type: "bool", internalType: "bool" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "setPriceFeed",
+    inputs: [
+      { name: "_token", type: "address", internalType: "address" },
+      {
+        name: "_config",
+        type: "tuple",
+        internalType: "struct IOracleManager.PriceFeedConfig",
+        components: [
+          {
+            name: "aggregator",
+            type: "address",
+            internalType: "address",
+          },
+          { name: "heartbeat", type: "uint96", internalType: "uint96" },
+          { name: "allowed", type: "bool", internalType: "bool" },
+        ],
+      },
+    ],
+    outputs: [],
+    stateMutability: "nonpayable",
+  },
+  {
+    type: "event",
+    name: "PriceFeedSet",
+    inputs: [
+      {
+        name: "token",
+        type: "address",
+        indexed: true,
+        internalType: "address",
+      },
+      {
+        name: "aggregator",
+        type: "address",
+        indexed: true,
+        internalType: "address",
+      },
+      {
+        name: "heartbeat",
+        type: "uint96",
+        indexed: false,
+        internalType: "uint96",
+      },
+    ],
+    anonymous: false,
+  },
+  { type: "error", name: "InitialFeedLengthMismatch", inputs: [] },
+  { type: "error", name: "InvalidAggregator", inputs: [] },
+  { type: "error", name: "InvalidPrice", inputs: [] },
+  { type: "error", name: "NotAuthorized", inputs: [] },
+  { type: "error", name: "SequencerDown", inputs: [] },
+  { type: "error", name: "StalePrice", inputs: [] },
+  { type: "error", name: "StalePriceFeed", inputs: [] },
+  { type: "error", name: "UnsupportedToken", inputs: [] },
+] as const;

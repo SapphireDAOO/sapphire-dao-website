@@ -2,7 +2,11 @@ import { decodeFunctionData, formatEther, formatUnits, Hex } from "viem";
 import { Sweeper } from "@/abis/Sweeper";
 import { KNOWN_PAYMENT_TOKENS, WETH_CONTRACT } from "@/constants";
 import { getExplorerUrl } from "@/lib/explorer";
-import { DECODABLE_CONTRACTS } from "./governableFunctions";
+import {
+  DECODABLE_CONTRACTS,
+  flattenArgs,
+  governableAbi,
+} from "./governableFunctions";
 
 export interface DecodedCall {
   contractLabel: string;
@@ -107,25 +111,11 @@ export function decodeMultiSigCalldata(data: string, chainId: number): DecodedCa
 
   for (const contract of DECODABLE_CONTRACTS) {
     for (const fn of contract.functions) {
-      const minimalAbi = [
-        {
-          name: fn.name,
-          type: "function" as const,
-          inputs: fn.inputTypes.map((type, i) => ({
-            name: fn.params[i].name,
-            type,
-            internalType: type,
-          })),
-          outputs: [] as [],
-          stateMutability: "nonpayable" as const,
-        },
-      ];
-
       try {
-        const decoded = decodeFunctionData({ abi: minimalAbi, data: hex });
+        const decoded = decodeFunctionData({ abi: governableAbi(fn), data: hex });
         if (decoded.functionName !== fn.name) continue;
 
-        const args = decoded.args ?? [];
+        const args = flattenArgs(decoded.args ?? []);
         const params = fn.params.map((p, i) => {
           const raw = args[i];
           const href =
