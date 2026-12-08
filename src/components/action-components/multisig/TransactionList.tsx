@@ -2,7 +2,7 @@
 import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState } from "react";
-import { type Log } from "viem";
+import { type Hex, type Log } from "viem";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, ChevronLeft, ChevronRight } from "lucide-react";
@@ -14,10 +14,15 @@ import {
   formatTimestamp,
 } from "./decodeCalldata";
 import TransactionDetail from "./TransactionDetail";
-import { useChainId, usePublicClient } from "wagmi";
+import { useChainId, useConnection, usePublicClient } from "wagmi";
 import { DEFAULT_CHAIN } from "@/constants";
 import { useHintedWalletClient } from "@/components/wallet-hint/useHintedWalletClient";
-import { proposeCancelMultiSigTransaction } from "@/services/blockchain/MultiSig";
+import { useHasApproved } from "@/hooks/useHasApproved";
+import {
+  approveMultiSigTransaction,
+  executeMultiSigTransaction,
+  proposeCancelMultiSigTransaction,
+} from "@/services/blockchain/MultiSig";
 
 const STATUS_BADGE: Record<string, string> = {
   PROPOSED: "bg-warning/10 text-warning-foreground border-warning/30",
@@ -30,6 +35,84 @@ const CANCEL_PROPOSAL_BADGE: Record<string, string> = {
   PROPOSED: "bg-warning/10 text-warning-foreground border-warning/30",
   APPROVED: "bg-warning/10 text-warning-foreground border-warning/30",
   EXECUTED: "bg-destructive/10 text-destructive border-destructive/30",
+};
+
+const TxRowActions = ({
+  tx,
+  threshold,
+  signerAddresses,
+  hasCancelProposal,
+  onApplyLogs,
+}: {
+  tx: MultiSigTransaction;
+  threshold?: number;
+  signerAddresses: string[];
+  hasCancelProposal: boolean;
+  onApplyLogs: (logs: readonly Log[]) => void;
+}) => {
+  const { address } = useConnection();
+  const chainId = useChainId() || DEFAULT_CHAIN;
+  const publicClient = usePublicClient({ chainId });
+  const { data: walletClient } = useHintedWalletClient();
+  const [busy, setBusy] = useState("");
+  const { data: hasApproved, refetch } = useHasApproved(tx.id as Hex, address);
+
+  const canExecute =
+    threshold !== undefined &&
+    (tx.status === "APPROVED" || Number(tx.approvalCount) >= threshold);
+
+  const run = async (
+    action: () => Promise<{ ok: boolean; receipt?: { logs: readonly Log[] } | null }>,
+  ) => {
+    if (!walletClient || !publicClient) return;
+    try {
+      const { ok, receipt } = await action();
+      if (ok && receipt) onApplyLogs(receipt.logs);
+      if (ok) void refetch();
+    } finally {
+      setBusy("");
+    }
+  };
+  const client = { walletClient: walletClient!, publicClient: publicClient! };
+
+  const button = (label: string, key: string, onClick: () => void) => (
+    <Button
+      size="sm"
+      variant={key === "cancel" ? "outline" : "default"}
+      className="h-7 px-2 text-xs"
+      disabled={busy !== ""}
+      aria-busy={busy.startsWith(key)}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      {busy.startsWith(key) ? <Loader2 className="h-3 w-3 animate-spin" /> : label}
+    </Button>
+  );
+
+  return (
+    <div className="flex justify-end gap-1.5">
+      {canExecute &&
+        button("Execute", "execute", () =>
+          void run(() =>
+            executeMultiSigTransaction(client, tx.id as Hex, signerAddresses, chainId, setBusy),
+          ),
+        )}
+      {!canExecute &&
+        hasApproved === false &&
+        button("Approve", "approve", () =>
+          void run(() => approveMultiSigTransaction(client, tx.id as Hex, chainId, setBusy)),
+        )}
+      {!hasCancelProposal &&
+        button("Cancel", "cancel", () =>
+          void run(() =>
+            proposeCancelMultiSigTransaction(client, tx.id as `0x${string}`, chainId, setBusy),
+          ),
+        )}
+    </div>
+  );
 };
 
 interface Props {
@@ -63,35 +146,8 @@ export default function TransactionList({
     const id = clickedTx.id.toLowerCase();
     return transactions.find((tx) => tx.id.toLowerCase() === id) ?? clickedTx;
   }, [clickedTx, transactions]);
-  const [cancelling, setCancelling] = useState<string | null>(null);
 
   const chainId = useChainId() || DEFAULT_CHAIN;
-  const publicClient = usePublicClient({ chainId });
-  const { data: walletClient } = useHintedWalletClient();
-
-  const canProposeCancel = (
-    tx: MultiSigTransaction,
-    cancelProposal?: MultiSigTransaction,
-  ) =>
-    isSigner &&
-    !cancelProposal &&
-    (tx.status === "PROPOSED" || tx.status === "APPROVED");
-
-  const handleProposeCancel = async (tx: MultiSigTransaction) => {
-    if (!walletClient || !publicClient) return;
-    setCancelling(tx.id);
-    try {
-      const { ok, receipt } = await proposeCancelMultiSigTransaction(
-        { walletClient, publicClient },
-        tx.id as `0x${string}`,
-        chainId,
-        () => undefined,
-      );
-      if (ok && receipt) onApplyLogs(receipt.logs);
-    } finally {
-      setCancelling(null);
-    }
-  };
 
   const decodedMap = useMemo(() => {
     const map = new Map<string, ReturnType<typeof decodeMultiSigCalldata>>();
@@ -212,26 +268,16 @@ export default function TransactionList({
                     {formatTimestamp(tx.proposedAt)}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    {canProposeCancel(tx, cancelProposal) && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-7 px-2 text-xs"
-                        disabled={cancelling === tx.id}
-                        aria-busy={cancelling === tx.id}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void handleProposeCancel(tx);
-                        }}
-                        onMouseDown={(e) => e.stopPropagation()}
-                      >
-                        {cancelling === tx.id ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          "Cancel"
-                        )}
-                      </Button>
-                    )}
+                    {isSigner &&
+                      (tx.status === "PROPOSED" || tx.status === "APPROVED") && (
+                        <TxRowActions
+                          tx={tx}
+                          threshold={threshold}
+                          signerAddresses={signerAddresses}
+                          hasCancelProposal={!!cancelProposal}
+                          onApplyLogs={onApplyLogs}
+                        />
+                      )}
                   </td>
                 </tr>
               );
