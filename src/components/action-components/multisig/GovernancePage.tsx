@@ -12,6 +12,7 @@ import { ChevronDown, ChevronUp, Loader2, ShieldCheck } from "lucide-react";
 import Container from "@/components/Container";
 import { useMultiSigData } from "@/hooks/useMultiSigData";
 import { useMultiSigThreshold } from "@/hooks/useMultiSigThreshold";
+import { useIsSigner } from "@/hooks/useIsSigner";
 import { useFeeBalances } from "@/hooks/useFeeBalances";
 import TransactionList from "./TransactionList";
 import ProposeForm from "./ProposeForm";
@@ -90,11 +91,15 @@ export default function GovernancePage() {
   const minimumThreshold = signerCount
     ? Math.max(CONTRACT_MINIMUM_THRESHOLD, Math.floor(signerCount / 2) + 1)
     : CONTRACT_MINIMUM_THRESHOLD;
+  // The contract is the authority; the subgraph's list can lag or be missing.
+  const { data: isSignerOnChain } = useIsSigner(address);
   const isSigner =
     !!address &&
-    (wallet?.signers.some(
-      (s) => s.active && s.address.toLowerCase() === address.toLowerCase(),
-    ) ?? false);
+    (isSignerOnChain ??
+      wallet?.signers.some(
+        (s) => s.active && s.address.toLowerCase() === address.toLowerCase(),
+      ) ??
+      false);
 
   const [addLoading, setAddLoading] = useState("");
   const [removeLoading, setRemoveLoading] = useState("");
