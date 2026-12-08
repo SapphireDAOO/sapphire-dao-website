@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import {
-  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
 } from "@/constants";
@@ -19,8 +18,8 @@ import type {
 } from "@/services/metrics/types";
 
 export const useRecentTransactions = (count = 5) => {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["recent-transactions", chainId, count],

@@ -1,9 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import {
-  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
 } from "@/constants";
@@ -22,8 +21,8 @@ const formatDaysAgo = (unixSeconds: number): string => {
 };
 
 export const useSystemHealth = () => {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
 
   const { data: feeReceiverChangedAt, refetch } = useQuery({
     queryKey: ["fee-receiver-changed-at", chainId],

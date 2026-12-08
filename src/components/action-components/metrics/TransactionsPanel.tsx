@@ -3,7 +3,7 @@ import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import {
   Card,
   CardContent,
@@ -13,7 +13,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
 } from "@/constants";
@@ -132,8 +131,8 @@ export function TransactionsPanel({
   sinceSeconds,
   showType = true,
 }: TransactionsPanelProps) {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
 
   const [page, setPage] = useState(0);
   const defaultSince = useMemo(

@@ -1,17 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import {
-  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
 } from "@/constants";
 import { fetchProtocolSettings } from "@/services/metrics/subgraphMetrics";
 
 export const useProtocolSettings = () => {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
 
   return useQuery({
     queryKey: ["protocol-settings", chainId],

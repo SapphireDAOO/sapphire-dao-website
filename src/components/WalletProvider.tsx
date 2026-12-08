@@ -1,6 +1,6 @@
 import { ReactNode, useCallback, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useConnection, usePublicClient } from "wagmi";
+import { useConnection, usePublicClient, useChainId } from "wagmi";
 import {
   ContractActionsContext,
   ContractLoadingContext,
@@ -23,7 +23,9 @@ import {
 } from "@/services/blockchain/IntermediatedPaymentProcessor";
 import { Address } from "viem";
 import { WagmiClient } from "@/services/blockchain/types";
-import { DEFAULT_CHAIN, INTERMEDIATED_PAYMENT_PROCESSOR } from "@/constants";
+import {
+  INTERMEDIATED_PAYMENT_PROCESSOR,
+} from "@/constants";
 import { useHintedWalletClient } from "@/components/wallet-hint/useHintedWalletClient";
 
 type Props = {
@@ -31,8 +33,8 @@ type Props = {
 };
 
 const WalletProvider = ({ children }: Props) => {
-  const { chain, address } = useConnection();
-  const chainId = chain?.id || DEFAULT_CHAIN;
+  const { address } = useConnection();
+  const chainId = useChainId();
   const { data: walletClient } = useHintedWalletClient();
   const publicClient = usePublicClient();
   const queryClient = useQueryClient();

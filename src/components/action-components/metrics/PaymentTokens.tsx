@@ -1,7 +1,7 @@
 "use client";
 
 import { Coins } from "lucide-react";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -9,7 +9,6 @@ import {
   CopyValue,
 } from "@/components/action-components/dashboard/invoices/InvoiceCardFrame";
 import {
-  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
   KNOWN_PAYMENT_TOKENS,
@@ -19,8 +18,8 @@ import { fetchTokenPricesUsd } from "@/services/metrics/subgraphMetrics";
 import { formatUsd } from "@/components/action-components/dashboard/amounts";
 
 export function PaymentTokens() {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
   const tokens = KNOWN_PAYMENT_TOKENS[chainId] ?? [];
 
   const { data: prices } = useQuery({

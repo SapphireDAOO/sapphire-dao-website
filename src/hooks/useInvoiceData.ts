@@ -8,10 +8,9 @@ import {
   metaInvoiceQuery,
 } from "@/services/graphql/queries";
 
-import { useConnection, usePublicClient } from "wagmi";
+import { useConnection, usePublicClient, useChainId } from "wagmi";
 import { unixToGMT } from "@/utils";
 import {
-  DEFAULT_CHAIN,
   INTERMEDIATED_PAYMENT_PROCESSOR,
   SIMPLE_PAYMENT_PROCESSOR,
 } from "@/constants";
@@ -110,8 +109,8 @@ const newestInvoices = (invoices: Invoice[]) =>
     .slice(0, LOCAL_INVOICE_CACHE_LIMIT);
 
 export const useInvoiceData = () => {
-  const { chain, address } = useConnection();
-  const chainId = chain?.id || DEFAULT_CHAIN;
+  const { address } = useConnection();
+  const chainId = useChainId();
 
   const publicClient = usePublicClient({
     chainId,

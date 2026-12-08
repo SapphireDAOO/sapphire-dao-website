@@ -3,14 +3,13 @@ import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ExternalLink } from "lucide-react";
 import { formatAddress } from "@/lib/formatUtils";
 import {
-  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
 } from "@/constants";
@@ -65,8 +64,8 @@ const timeAgo = (unixSeconds: number): string => {
 };
 
 export function AdminActivity() {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
   const [page, setPage] = useState(0);
 
   const { data, isLoading, isFetching, error } = useQuery({

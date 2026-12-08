@@ -1,10 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useConnection, usePublicClient } from "wagmi";
+import { usePublicClient, useChainId } from "wagmi";
 import { formatEther, formatGwei } from "viem";
 import {
-  DEFAULT_CHAIN,
   DEFAULT_BLOCK_POLLING_INTERVAL_MS,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
@@ -34,8 +33,8 @@ const formatGweiLabel = (wei: bigint): string =>
   })} gwei`;
 
 export const useGasTracker = () => {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
   const publicClient = usePublicClient({ chainId });
 
   const {

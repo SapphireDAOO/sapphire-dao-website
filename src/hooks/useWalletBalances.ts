@@ -2,11 +2,10 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import { formatEther, type Address } from "viem";
 
 import {
-  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
   PAYMENT_PROCESSOR_STORAGE,
@@ -40,8 +39,8 @@ const formatEth = (wei: bigint): string =>
   })} ETH`;
 
 export const useWalletBalances = () => {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
   const storage = PAYMENT_PROCESSOR_STORAGE[chainId];
 
   const { data: feeReceiver, isLoading: loadingFeeReceiver } =

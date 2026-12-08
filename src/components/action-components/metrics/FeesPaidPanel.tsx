@@ -3,12 +3,11 @@ import ExplorerLink from "@/components/ui/explorer-link";
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  DEFAULT_CHAIN,
   DEFAULT_QUERY_GC_TIME_MS,
   DEFAULT_QUERY_STALE_TIME_MS,
 } from "@/constants";
@@ -29,8 +28,8 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function FeesPaidPanel() {
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
 
   const [page, setPage] = useState(0);
   const since = useMemo(

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useConnection, usePublicClient } from "wagmi";
+import { useConnection, usePublicClient, useChainId } from "wagmi";
 import { toast } from "sonner";
 import { WALLET_CANCELLED } from "@/lib/walletErrors";
 import { notesClient } from "@/services/graphql/notes-client";
@@ -15,7 +15,6 @@ import { useNoteKeys, fetchNotePublicKey } from "@/hooks/useNoteKeys";
 import { useSignIn } from "@/components/SignInProvider";
 import { unixToGMT } from "@/utils";
 import {
-  DEFAULT_CHAIN,
   NOTES_CONTRACT,
   NOTES_SIGNER_ADDRESS,
 } from "@/constants";
@@ -94,8 +93,8 @@ export const useInvoiceNotes = (
 ) => {
   const isEnabled = options?.enabled ?? true;
   const counterparty = options?.counterparty;
-  const { address, chain } = useConnection();
-  const chainId = chain?.id || DEFAULT_CHAIN;
+  const { address } = useConnection();
+  const chainId = useChainId();
   const publicClient = usePublicClient({ chainId });
 
   const [notes, setNotes] = useState<ThreadNote[]>([]);
@@ -241,7 +240,6 @@ export const useInvoiceNotes = (
       refreshTimeoutRef.current = null;
     }
   }, [isEnabled]);
-
 
   const hydrateBlockLabels = useCallback(
     async (blockNumbers: string[]): Promise<boolean> => {
@@ -506,7 +504,6 @@ export const useInvoiceNotes = (
     if (!isEnabled) return;
     void fetchNotes();
   }, [fetchNotes, isEnabled]);
-
 
   const refresh = useCallback(async () => {
     if (!isEnabled) return;

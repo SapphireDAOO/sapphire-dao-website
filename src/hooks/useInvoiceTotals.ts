@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useConnection, useChainId } from "wagmi";
 import { client } from "@/services/graphql/client";
 import { userInvoiceTotalsQuery } from "@/services/graphql/userQueries";
 import { sortState } from "@/lib/invoiceHistory";
 import { getContractInvoiceIdBigInt } from "@/lib/invoiceIdentifiers";
-import { DEFAULT_CHAIN } from "@/constants";
 
 const TOTALS_PAGE_SIZE = 1000;
 // Live invoice events are laid over these totals on the dashboard, so the
@@ -132,8 +131,8 @@ export const useInvoiceTotals = ({
   isIntermediated: boolean;
   enabled?: boolean;
 }) => {
-  const { address, chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  const { address } = useConnection();
+  const chainId = useChainId();
 
   return useQuery({
     ...invoiceTotalsQuery(chainId, address, isIntermediated),

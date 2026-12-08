@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useConnection } from "wagmi";
+import { useConnection, useChainId } from "wagmi";
 import { client } from "@/services/graphql/client";
 import { userInvoiceKindsQuery } from "@/services/graphql/userQueries";
-import { DEFAULT_CHAIN } from "@/constants";
 
 const KINDS_STALE_TIME_MS = 10 * 60_000;
 
@@ -20,8 +19,8 @@ export type InvoiceKinds = {
 
 /** Which kinds and roles the wallet has any invoices in. */
 export const useInvoiceKinds = () => {
-  const { address, chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  const { address } = useConnection();
+  const chainId = useChainId();
 
   return useQuery({
     queryKey: ["invoice-kinds", chainId, address?.toLowerCase()],

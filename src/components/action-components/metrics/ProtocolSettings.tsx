@@ -1,7 +1,7 @@
 "use client";
 
 import { Settings2 } from "lucide-react";
-import { useConnection } from "wagmi";
+import { useChainId } from "wagmi";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   AddressLink,
@@ -9,7 +9,6 @@ import {
 } from "@/components/action-components/dashboard/invoices/InvoiceCardFrame";
 import { useProtocolSettings } from "@/hooks/useProtocolSettings";
 import {
-  DEFAULT_CHAIN,
   INTERMEDIATED_PAYMENT_PROCESSOR,
   SIMPLE_PAYMENT_PROCESSOR,
   ZERO_ADDRESS,
@@ -38,8 +37,8 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 
 export function ProtocolSettings() {
   const { data, isLoading } = useProtocolSettings();
-  const { chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  
+  const chainId = useChainId();
 
   const contractName = (address: string) =>
     address.toLowerCase() ===

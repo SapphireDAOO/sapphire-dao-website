@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useConnection } from "wagmi";
+import { useConnection, useChainId } from "wagmi";
 import { useIsWindowVisible } from "./useIsWindowVisible";
 import { client } from "@/services/graphql/client";
 import { userInvoicesPageQuery } from "@/services/graphql/userQueries";
 import { Invoice } from "@/model/model";
-import { DEFAULT_CHAIN } from "@/constants";
+
 import { getLastActionTime } from "@/lib/invoiceHistory";
 import {
   transformSimple,
@@ -76,8 +76,8 @@ export function usePagedInvoiceQuery({
   isIntermediated,
   enabled = true,
 }: Params): Result {
-  const { address, chain } = useConnection();
-  const chainId = chain?.id ?? DEFAULT_CHAIN;
+  const { address } = useConnection();
+  const chainId = useChainId();
   const isWindowVisible = useIsWindowVisible();
 
   const cacheKey = address
