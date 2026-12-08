@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useConfig, useConnection, useDisconnect, useSwitchChain } from "wagmi";
+import { useConnection, useDisconnect } from "wagmi";
 import {
-  ArrowLeftRight,
   ChevronDown,
   Copy,
   LogOut,
@@ -23,7 +22,6 @@ import { useConnectWalletModal } from "@/components/wallet/ConnectWalletProvider
 import { copyText } from "@/lib/clipboard";
 import { formatAddress } from "@/lib/formatUtils";
 import { cn } from "@/lib/utils";
-import { DEFAULT_CHAIN } from "@/constants";
 
 // Green, not the brand's red "success", so it can't read as an error.
 const CONNECTED_DOT = "bg-emerald-600";
@@ -47,10 +45,8 @@ const ConnectWalletButton = ({
   compact?: boolean;
 }) => {
   const { address, chain, connector, isConnected } = useConnection();
-  const [network] = useConfig().chains;
   const { openConnectModal } = useConnectWalletModal();
   const { mutate: disconnect } = useDisconnect();
-  const { mutate: switchChain, isPending: isSwitching } = useSwitchChain();
 
   // The connection is restored after the first render of the static page.
   const [mounted, setMounted] = useState(false);
@@ -134,18 +130,6 @@ const ConnectWalletButton = ({
 
         <DropdownMenuSeparator />
 
-        {chain?.id !== DEFAULT_CHAIN && (
-          <DropdownMenuItem
-            disabled={isSwitching}
-            onSelect={() => switchChain({ chainId: network.id })}
-            className={menuItem}
-          >
-            <MenuIcon>
-              <ArrowLeftRight className="size-4" />
-            </MenuIcon>
-            {isSwitching ? "Switching…" : `Switch to ${network.name}`}
-          </DropdownMenuItem>
-        )}
         <DropdownMenuItem
           onSelect={async () => {
             if (await copyText(address)) toast.success("Address copied!");

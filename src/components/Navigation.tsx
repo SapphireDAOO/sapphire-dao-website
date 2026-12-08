@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import BrandMark from "@/components/BrandMark";
 import { NAVBAR_ACTIONS_ID } from "@/lib/navbarSlot";
 import ConnectWalletButton from "@/components/wallet/ConnectWalletButton";
+import NetworkSwitcher from "@/components/wallet/NetworkSwitcher";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -280,6 +281,7 @@ const Navbar = () => {
           {isSignedIn && adminLinks.length > 0 && (
             <AdminMenu activePath={path} links={adminLinks} />
           )}
+          <NetworkSwitcher className="h-9" compact />
           <ConnectWalletButton className="h-9" compact />
         </div>
       </div>
