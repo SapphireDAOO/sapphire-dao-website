@@ -40,11 +40,10 @@ const BASE_SEPOLIA_HTTP =
   "https://base-sepolia-rpc.publicnode.com";
 
 const MAINNET_WS =
-  process.env.NEXT_PUBLIC_MAINNET_WS_URL ??
-  "wss://ethereum-mainnet.core.chainstack.com/ad0db47b031f0a65076a5e6e138fd541";
+  process.env.NEXT_PUBLIC_MAINNET_WS_URL ?? "wss://ethereum-rpc.publicnode.com";
 const MAINNET_HTTP =
   process.env.NEXT_PUBLIC_MAINNET_RPC_URL ??
-  "https://ethereum-mainnet.core.chainstack.com/ad0db47b031f0a65076a5e6e138fd541";
+  "https://ethereum-rpc.publicnode.com";
 
 const LOCAL_WS = process.env.NEXT_PUBLIC_LOCAL_WS_URL ?? "ws://127.0.0.1:8545";
 const LOCAL_HTTP =
