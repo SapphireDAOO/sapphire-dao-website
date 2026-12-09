@@ -1,5 +1,5 @@
 import type { ErrorMessages, TokenData } from "./model/model";
-import type { Address } from "viem";
+import { parseEther, type Address } from "viem";
 import { baseSepolia, hardhat, mainnet } from "viem/chains";
 
 export const MAINNET = mainnet.id;
@@ -14,8 +14,14 @@ export const DEFAULT_QUERY_GC_TIME_MS = ONE_DAY_MS;
 // How long a payment page shows one price quote before refreshing it.
 export const RATE_WINDOW_MS = 30 * ONE_SECOND_MS;
 
-// Mirrors the simple processor's MINIMUM_INVOICE_VALUE, which has no getter.
-export const MINIMUM_INVOICE_VALUE = BigInt("500000000000000");
+// Mirrors each simple processor's MINIMUM_INVOICE_VALUE; the Base Sepolia one has no getter.
+export const MINIMUM_INVOICE_VALUE: Record<number, bigint> = {
+  [MAINNET]: parseEther("0.0005"),
+  [BASE_SEPOLIA]: parseEther("0.005"),
+};
+
+export const minimumInvoiceValue = (chainId: number) =>
+  MINIMUM_INVOICE_VALUE[chainId] ?? MINIMUM_INVOICE_VALUE[DEFAULT_CHAIN];
 
 export const MAX_NOTE_LENGTH = 20;
 export const DEFAULT_BLOCK_POLLING_INTERVAL_MS = 12 * ONE_SECOND_MS;

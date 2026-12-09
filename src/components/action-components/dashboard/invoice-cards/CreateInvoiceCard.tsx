@@ -12,7 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { NoteLength } from "@/components/NoteLength";
-import { DEFAULT_CHAIN, MAX_NOTE_LENGTH, MINIMUM_INVOICE_VALUE } from "@/constants";
+import { DEFAULT_CHAIN, MAX_NOTE_LENGTH, minimumInvoiceValue } from "@/constants";
 import { formatDurationSeconds } from "@/utils";
 import { useGetFeeRate } from "@/hooks/useGetFeeRate";
 import { useEscrowHoldPeriod } from "@/hooks/useEscrowHoldPeriod";
@@ -184,14 +184,15 @@ export default function CreateInvoiceDialog() {
 
   const contractAddress = SIMPLE_PAYMENT_PROCESSOR[chainId || DEFAULT_CHAIN];
 
-  const minimumEth = formatEther(MINIMUM_INVOICE_VALUE);
+  const minimumValue = minimumInvoiceValue(chainId || DEFAULT_CHAIN);
+  const minimumEth = formatEther(minimumValue);
 
   // parseEther throws on input Number() accepts (e.g.
   // " "); that's left to the amount validation.
   const isAboveMinimum = (() => {
     if (!amount) return true;
     try {
-      return parseEther(amount) >= MINIMUM_INVOICE_VALUE;
+      return parseEther(amount) >= minimumValue;
     } catch {
       return true;
     }
