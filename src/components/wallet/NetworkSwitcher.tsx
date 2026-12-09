@@ -18,9 +18,12 @@ import { cn } from "@/lib/utils";
 /** Shows the active network and switches the wallet, or the app when no wallet is connected. */
 const NetworkSwitcher = ({
   className,
+  menuClassName,
   compact = false,
 }: {
   className?: string;
+  /** The menu opens outside the page, so a themed page passes its theme here. */
+  menuClassName?: string;
   /** On a phone, shows only the icon. */
   compact?: boolean;
 }) => {
@@ -104,7 +107,11 @@ const NetworkSwitcher = ({
           />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-56 p-1.5">
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        className={cn("w-56 p-1.5", menuClassName)}
+      >
         <DropdownMenuLabel className="px-2.5 pb-1 pt-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
           {unsupported ? "Switch to a supported network" : "Network"}
         </DropdownMenuLabel>

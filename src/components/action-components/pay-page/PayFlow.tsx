@@ -34,6 +34,7 @@ import {
   TextLink,
 } from "@/components/action-components/checkout/CheckoutLayout";
 import PaymentSteps from "@/components/action-components/checkout/PaymentSteps";
+import NetworkSwitcher from "@/components/wallet/NetworkSwitcher";
 import {
   RedirectNotice,
   useRedirectCountdown,
@@ -42,7 +43,13 @@ import {
 const ETH: TokenData = { id: ZERO_ADDRESS, name: "ETH", decimals: 18 };
 
 export const dashboardLinks = (
-  <BackLink href="/dashboard?tab=buyer" label="Dashboard" />
+  <>
+    <BackLink href="/dashboard?tab=buyer" label="Dashboard" />
+    <NetworkSwitcher
+      className="mt-2 h-8 text-stone-900"
+      menuClassName="classic-theme"
+    />
+  </>
 );
 
 type InvoiceLike = {
