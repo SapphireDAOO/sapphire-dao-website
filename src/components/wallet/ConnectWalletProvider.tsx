@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { BaseError } from "viem";
-import { useConnect, type Connector } from "wagmi";
+import { useChainId, useConnect, type Connector } from "wagmi";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/dialog";
 import { useOrderedWallets, type WalletOption } from "@/hooks/useOrderedWallets";
 import { isUserRejection } from "@/lib/walletErrors";
-import { DEFAULT_CHAIN } from "@/constants";
 import { cn } from "@/lib/utils";
 
 type ConnectWalletContextValue = { openConnectModal: () => void };
@@ -151,6 +150,8 @@ const ConnectWalletProvider = ({ children }: { children: ReactNode }) => {
   const stopListening = useRef<(() => void) | null>(null);
   const wallets = useOrderedWallets();
   const { mutate: connect, isPending, variables, error, reset } = useConnect();
+  // Wallets connect on the network picked in the app.
+  const chainId = useChainId();
 
   const leaveAppWallet = useCallback(() => {
     stopListening.current?.();
@@ -194,7 +195,7 @@ const ConnectWalletProvider = ({ children }: { children: ReactNode }) => {
       // WalletConnect and MetaMask's app show their own QR code or app prompt.
       setOpen(false);
     }
-    connect({ connector: option.connector, chainId: DEFAULT_CHAIN }, { onSuccess: close });
+    connect({ connector: option.connector, chainId }, { onSuccess: close });
   };
 
   const value = useMemo(() => ({ openConnectModal }), [openConnectModal]);

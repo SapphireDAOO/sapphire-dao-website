@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useChainId, useConfig, useConnection, useSwitchChain } from "wagmi";
+import { watchConnection } from "wagmi/actions";
 import { Check, ChevronDown, Globe, Loader2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +24,8 @@ const NetworkSwitcher = ({
   /** On a phone, shows only the icon. */
   compact?: boolean;
 }) => {
-  const { chains } = useConfig();
+  const config = useConfig();
+  const { chains } = config;
   const chainId = useChainId();
   const { chain, isConnected } = useConnection();
   const { mutate: switchChain, isPending, variables } = useSwitchChain();
@@ -31,6 +33,23 @@ const NetworkSwitcher = ({
   // The persisted network is restored after the first render of the static page.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // A network change made in the wallet reloads too, so the app starts clean on it.
+  useEffect(
+    () =>
+      watchConnection(config, {
+        onChange: (next, prev) => {
+          if (
+            prev.status === "connected" &&
+            next.status === "connected" &&
+            next.address === prev.address &&
+            next.chainId !== prev.chainId
+          )
+            window.location.reload();
+        },
+      }),
+    [config],
+  );
   if (!mounted || chains.length < 2) return null;
 
   // `chain` is only set on a configured network.
@@ -43,8 +62,11 @@ const NetworkSwitcher = ({
     switchChain(
       { chainId: id },
       {
-        // Reload so every query, cache and subscription starts on the new network.
-        onSuccess: () => window.location.reload(),
+        // Reload so every query, cache and subscription starts on the new network;
+        // with a wallet connected, its network change triggers the reload.
+        onSuccess: () => {
+          if (!isConnected) window.location.reload();
+        },
         onError: (error) =>
           toast.error(
             error.name === "UserRejectedRequestError"

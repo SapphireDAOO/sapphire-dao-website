@@ -75,9 +75,18 @@ const localTransport = fallback([webSocket(LOCAL_WS), http(LOCAL_HTTP)], {
   retryCount: 1,
 });
 
-const chains: readonly [Chain, ...Chain[]] = withLocalChain
-  ? [mainnet, baseSepolia, hardhat]
-  : [mainnet, baseSepolia];
+// Wallet SDKs read a chain's default RPC (MetaMask Connect's networks, adding a
+// chain to a wallet), so they get the same endpoints as the app.
+const withRpc = (chain: Chain, http: string, ws: string): Chain => ({
+  ...chain,
+  rpcUrls: { ...chain.rpcUrls, default: { http: [http], webSocket: [ws] } },
+});
+
+const chains: readonly [Chain, ...Chain[]] = [
+  withRpc(mainnet, MAINNET_HTTP, MAINNET_WS),
+  withRpc(baseSepolia, BASE_SEPOLIA_HTTP, BASE_SEPOLIA_WS),
+  ...(withLocalChain ? [withRpc(hardhat, LOCAL_HTTP, LOCAL_WS)] : []),
+];
 
 const transports: Record<number, Transport> = {
   [baseSepolia.id]: baseSepoliaTransport,
