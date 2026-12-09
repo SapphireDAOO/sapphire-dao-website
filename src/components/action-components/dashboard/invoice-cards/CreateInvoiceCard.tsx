@@ -127,7 +127,7 @@ const InvoiceQRLink = React.memo(
             <ol className="space-y-3">
               {steps.map((step, idx) => (
                 <li key={idx} className="flex gap-3 text-sm leading-snug">
-                  <span className="font-mono text-xs text-primary">
+                  <span className="text-xs tabular-nums text-primary">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   <span className="text-muted-foreground">{step}</span>
@@ -307,7 +307,7 @@ export default function CreateInvoiceDialog() {
                   min="0"
                   step="any"
                   autoComplete="off"
-                  className="w-full min-w-0 bg-transparent font-mono text-3xl font-semibold sm:text-4xl tracking-tight tabular-nums outline-none placeholder:text-muted-foreground/40"
+                  className="w-full min-w-0 bg-transparent text-3xl font-normal sm:text-4xl tracking-[-0.04em] tabular-nums outline-none placeholder:text-muted-foreground/40"
                 />
                 <span className="text-base font-medium text-muted-foreground">
                   ETH

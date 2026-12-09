@@ -70,7 +70,7 @@ export function UserMetrics({ data, isLoading = false }: UserMetricsProps) {
                 <div className="h-6 w-16 animate-pulse rounded bg-muted" />
               ) : (
                 <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-lg font-bold">
+                  <span className="text-lg font-medium tabular-nums">
                     {tile.value !== undefined
                       ? formatCount(tile.value)
                       : METRIC_PLACEHOLDER}

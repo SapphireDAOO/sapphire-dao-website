@@ -81,7 +81,7 @@ export const StatusHero = ({
         </h1>
       </div>
       <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
-        <span className="break-all font-mono text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
+        <span className="break-all text-5xl font-normal tracking-[-0.04em] tabular-nums sm:text-6xl">
           {isLoading || !stats
             ? "—"
             : isAll
@@ -110,7 +110,7 @@ export const StatusHero = ({
 const TileAmount = ({ value }: { value: string }) => (
   <span
     className={cn(
-      "break-all font-mono font-semibold tracking-tight tabular-nums",
+      "break-all font-medium tracking-tight tabular-nums",
       value.length >= 10 ? "text-sm" : "text-base",
     )}
   >
@@ -169,14 +169,14 @@ export const StatusTiles = ({
                     {group.label}
                   </span>
                 </span>
-                <span className="font-mono text-[11px] tabular-nums text-muted-foreground/70">
+                <span className="text-[11px] tabular-nums text-muted-foreground/70">
                   {isLoading || !stat ? "–" : stat.count}
                 </span>
               </div>
               <div className="mt-1.5 flex min-h-6 flex-wrap items-baseline gap-x-1">
                 {isAll ? (
                   <>
-                    <span className="font-mono text-base font-semibold tracking-tight tabular-nums">
+                    <span className="text-base font-medium tracking-tight tabular-nums">
                       {isLoading || !stat ? "—" : stat.count}
                     </span>
                     <span className="text-xs font-medium text-muted-foreground">

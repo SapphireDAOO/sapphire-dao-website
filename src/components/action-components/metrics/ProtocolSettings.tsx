@@ -25,13 +25,13 @@ const Address = ({ value, label }: { value: string | null; label: string }) =>
       <AddressLink address={value!} />
     </CopyValue>
   ) : (
-    <span className="font-sans text-muted-foreground">Not set</span>
+    <span className="text-muted-foreground">Not set</span>
   );
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div className="flex items-center justify-between gap-4 py-2.5 text-sm first:pt-0 last:pb-0">
     <span className="min-w-0 text-muted-foreground">{label}</span>
-    <span className="shrink-0 text-right font-mono text-[13px]">{children}</span>
+    <span className="shrink-0 text-right text-[13px] tabular-nums">{children}</span>
   </div>
 );
 

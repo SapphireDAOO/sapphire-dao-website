@@ -57,7 +57,7 @@ export function WalletBalances() {
                 <div className="ml-auto h-5 w-20 animate-pulse rounded bg-muted" />
               ) : (
                 <>
-                  <div className="font-mono font-medium">{item.primary}</div>
+                  <div className="font-medium tabular-nums">{item.primary}</div>
                   <div className="text-xs text-muted-foreground">
                     {item.secondary}
                   </div>

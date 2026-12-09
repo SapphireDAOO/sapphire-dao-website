@@ -35,7 +35,7 @@ export function InvoicePaginationControls({
         </Button>
       )}
 
-      <span className="font-mono text-xs text-muted-foreground">Page {page}</span>
+      <span className="text-xs tabular-nums text-muted-foreground">Page {page}</span>
 
       {showNext && (
         <Button

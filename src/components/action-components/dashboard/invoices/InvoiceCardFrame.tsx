@@ -73,7 +73,7 @@ export const InvoiceCardFrame = ({
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className="font-mono text-xs text-muted-foreground"
+            className="text-xs tabular-nums text-muted-foreground"
             title={idTitle}
           >
             #{displayId}
@@ -85,7 +85,7 @@ export const InvoiceCardFrame = ({
         )}
       </div>
       <div className="flex shrink-0 items-baseline gap-2 sm:flex-col sm:items-end sm:gap-1">
-        <div className="flex items-baseline gap-1 font-mono text-lg font-semibold tabular-nums">
+        <div className="flex items-baseline gap-1 text-lg font-medium tracking-tight tabular-nums">
           {amount}
           <span className="text-xs font-normal text-muted-foreground">
             {unit}
@@ -162,7 +162,7 @@ export const CountdownStrip = ({
         </InfoTip>
       )}
     </span>
-    <span className="font-mono tabular-nums">{children}</span>
+    <span className="tabular-nums">{children}</span>
   </div>
 );
 
@@ -179,18 +179,18 @@ export const DetailRow = ({
 }) => (
   <div className="flex items-center justify-between gap-4 py-2">
     <dt className="text-muted-foreground">{label}</dt>
-    <dd className="min-w-0 text-right font-mono text-[13px]">{children}</dd>
+    <dd className="min-w-0 text-right text-[13px] tabular-nums">{children}</dd>
   </div>
 );
 
 export const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
     {children}
   </span>
 );
 
 const linkClass =
-  "inline-flex items-center gap-0.5 text-primary underline-offset-2 hover:underline";
+  "inline-flex items-center gap-0.5 font-mono text-primary underline-offset-2 hover:underline";
 
 export const AddressLink = ({ address }: { address?: string }) => {
   if (!address) return <span className="text-muted-foreground">—</span>;
@@ -274,7 +274,7 @@ export const HistoryList = ({
           />
           {entry.status.toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
         </span>
-        <span className="font-mono text-muted-foreground">
+        <span className="tabular-nums text-muted-foreground">
           {entry.time ? format(entry.time) : ""}
         </span>
       </li>

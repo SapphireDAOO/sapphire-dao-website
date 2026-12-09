@@ -107,13 +107,13 @@ export default function FeesCollected() {
                         </p>
                       )}
                     </TableCell>
-                    <TableCell className="font-mono font-medium">
+                    <TableCell className="font-medium tabular-nums">
                       {formatTokenAmount(token.balance, token.decimals)}
                     </TableCell>
-                    <TableCell className="font-mono text-muted-foreground">
+                    <TableCell className="text-muted-foreground tabular-nums">
                       {formatTokenAmount(token.accrued, token.decimals)}
                     </TableCell>
-                    <TableCell className="font-mono text-muted-foreground">
+                    <TableCell className="text-muted-foreground tabular-nums">
                       {formatUnits(token.swept, token.decimals)}
                     </TableCell>
                     <TableCell>{token.receiverCount}</TableCell>
@@ -180,10 +180,10 @@ export default function FeesCollected() {
                           {formatAddress(sweep.destination)}
                         </ExplorerLink>
                       </TableCell>
-                      <TableCell className="font-mono tabular-nums whitespace-nowrap">
+                      <TableCell className="tabular-nums whitespace-nowrap">
                         {formatUnits(sweep.amount, decimals)}
                         {sweep.receiverCount > 1 && (
-                          <p className="text-xs font-sans text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             across {sweep.receiverCount} receivers
                           </p>
                         )}

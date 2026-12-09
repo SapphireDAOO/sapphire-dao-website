@@ -76,7 +76,7 @@ function TransactionCard({
     <Card className="transition-shadow hover:shadow-md">
       <CardHeader className="p-2.5 pb-1">
         <div className="flex items-center justify-between">
-          <h3 className="font-mono text-sm font-semibold">
+          <h3 className="text-sm font-medium tabular-nums">
             #{tx.invoiceNonce}
           </h3>
           {showType && (
@@ -90,7 +90,7 @@ function TransactionCard({
         <Field label="Amount">
           <span
             className={cn(
-              "font-mono font-medium",
+              "font-medium tabular-nums",
               showDirection &&
                 (inflow ? "text-success" : "text-destructive"),
             )}

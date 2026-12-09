@@ -36,7 +36,7 @@ export function GasTracker() {
                   <div className="h-5 w-20 animate-pulse rounded bg-muted" />
                 ) : (
                   <>
-                    <div className="font-mono font-medium">{tile.value}</div>
+                    <div className="font-medium tabular-nums">{tile.value}</div>
                     {tile.usd && (
                       <div className="text-xs text-muted-foreground">
                         {tile.usd}

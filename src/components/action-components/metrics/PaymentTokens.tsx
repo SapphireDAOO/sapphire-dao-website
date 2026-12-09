@@ -65,7 +65,7 @@ export function PaymentTokens() {
                       {token.decimals} decimals
                     </p>
                   </div>
-                  <span className="shrink-0 font-mono text-[13px]">
+                  <span className="shrink-0 text-[13px] tabular-nums">
                     {price ? formatUsd(price) : "—"}
                   </span>
                 </div>

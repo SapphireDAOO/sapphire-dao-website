@@ -34,13 +34,13 @@ export default function AwaitingAcceptancePanel({
               <SectionLabel>Awaiting acceptance</SectionLabel>
             </span>
           </span>
-          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+          <span className="text-xs tabular-nums text-muted-foreground">
             {isLoading ? "–" : count}
           </span>
         </div>
         {!isLoading && stats && stats.count > 0 && (
           <p className="mt-2 flex items-baseline gap-1.5">
-            <span className="font-mono text-xl font-semibold tabular-nums">
+            <span className="text-xl font-normal tracking-tight tabular-nums">
               {formatEthTotal(stats.total)}
             </span>
             <span className="text-xs text-muted-foreground">ETH</span>
@@ -62,10 +62,10 @@ export default function AwaitingAcceptancePanel({
               className="space-y-2.5 bg-background px-3 py-3"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="text-xs tabular-nums text-muted-foreground">
                   #{invoice.id}
                 </span>
-                <span className="flex items-baseline gap-1 font-mono text-sm font-semibold tabular-nums">
+                <span className="flex items-baseline gap-1 text-sm font-medium tabular-nums">
                   {invoice.price}
                   <span className="text-[11px] font-normal text-muted-foreground">
                     ETH
@@ -75,7 +75,7 @@ export default function AwaitingAcceptancePanel({
               {invoice.sellerActionDeadline && (
                 <p className="flex items-center gap-1.5 text-xs text-warning-foreground">
                   <Clock className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="font-mono tabular-nums">
+                  <span className="tabular-nums">
                     <Countdown startAt={Number(invoice.sellerActionDeadline)} />
                   </span>
                   <span>left to decide</span>

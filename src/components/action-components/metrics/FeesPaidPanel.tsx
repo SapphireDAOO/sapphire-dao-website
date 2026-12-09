@@ -83,7 +83,7 @@ export function FeesPaidPanel() {
                     >
                       <CardHeader className="p-2.5 pb-1">
                         <div className="flex items-center justify-between">
-                          <h3 className="font-mono text-sm font-semibold">
+                          <h3 className="text-sm font-medium tabular-nums">
                             {fee.amount} {fee.currency}
                           </h3>
                           <Badge variant="secondary" className="text-xs">

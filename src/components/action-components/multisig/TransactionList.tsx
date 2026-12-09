@@ -219,7 +219,7 @@ export default function TransactionList({
                   className="cursor-pointer hover:bg-muted/40 transition-colors"
                   onClick={() => setClickedTx(tx)}
                 >
-                  <td className="px-4 py-3 font-mono text-muted-foreground">
+                  <td className="px-4 py-3 text-muted-foreground tabular-nums">
                     #{tx.nonce}
                   </td>
                   <td className="px-4 py-3">

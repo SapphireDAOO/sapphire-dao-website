@@ -16,7 +16,7 @@ const Footer = () => (
           Status
           <ArrowUpRight className="size-3" aria-hidden="true" />
         </a>
-        <span className="font-mono">Built on Ethereum</span>
+        <span>Built on Ethereum</span>
       </div>
     </div>
   </footer>

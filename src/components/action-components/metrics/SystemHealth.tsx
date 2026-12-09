@@ -27,7 +27,7 @@ export function SystemHealth() {
             className="flex items-center justify-between text-sm"
           >
             <span className="text-muted-foreground">{item.label}</span>
-            <span className="font-mono text-foreground">{item.value}</span>
+            <span className="text-foreground tabular-nums">{item.value}</span>
           </div>
         ))}
       </CardContent>

@@ -76,7 +76,7 @@ export function MetricCard({
         {isLoading ? (
           <div className="h-8 w-24 animate-pulse rounded bg-muted" />
         ) : (
-          <div className="text-2xl font-bold font-mono">{value}</div>
+          <div className="text-2xl font-normal tracking-tight tabular-nums">{value}</div>
         )}
         {(change !== undefined || changeLabel) && !isLoading && (
           <div

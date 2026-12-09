@@ -10,7 +10,7 @@ const HeroSection = () => {
   return (
     <section className="flex min-h-[calc(100vh-4rem)] items-center px-5 py-16 sm:px-8">
       <div className="mx-auto w-full max-w-5xl">
-        <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+        <span className="text-xs uppercase tracking-wider text-muted-foreground">
           Invoicing and escrow on Ethereum
         </span>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">

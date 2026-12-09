@@ -85,7 +85,7 @@ function TransactionRow({ tx }: { tx: RecentTransaction }) {
         {meta.icon}
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm">#{tx.invoiceNonce}</span>
+            <span className="text-sm tabular-nums">#{tx.invoiceNonce}</span>
             <Badge variant={meta.badge} className="text-xs">
               {meta.label}
             </Badge>
@@ -98,7 +98,7 @@ function TransactionRow({ tx }: { tx: RecentTransaction }) {
         </div>
       </div>
       <div className="text-right">
-        <div className={cn("font-mono font-medium", meta.amountClass)}>
+        <div className={cn("font-medium tabular-nums", meta.amountClass)}>
           {meta.sign}
           {tx.amount} {tx.currency}
         </div>

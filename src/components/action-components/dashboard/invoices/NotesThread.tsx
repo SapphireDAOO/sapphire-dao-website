@@ -188,7 +188,7 @@ export function NotesThread({
               </span>
               <span
                 className={cn(
-                  "rounded border px-1.5 py-px font-mono text-[10px] uppercase tracking-wider",
+                  "rounded border px-1.5 py-px text-[10px] font-medium uppercase tracking-wider",
                   note.share
                     ? "border-info/30 bg-info/10 text-info-foreground"
                     : "border-border bg-muted text-muted-foreground",
@@ -203,7 +203,7 @@ export function NotesThread({
                 />
               )}
             </div>
-            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
               {note.createdAtLabel}
             </p>
           </div>
@@ -240,11 +240,11 @@ export function NotesThread({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Notes ({notes.length})
           </span>
           {unreadCount > 0 && (
-            <span className="rounded bg-primary px-1.5 py-px font-mono text-[10px] font-semibold uppercase text-primary-foreground">
+            <span className="rounded bg-primary px-1.5 py-px text-[10px] font-semibold uppercase text-primary-foreground">
               {unreadCount} new
             </span>
           )}
@@ -333,7 +333,7 @@ export function NotesThread({
                     <ChevronLeft className="h-3 w-3 mr-0.5" />
                     Prev
                   </Button>
-                  <span className="font-mono text-[10px] text-muted-foreground">
+                  <span className="text-[10px] tabular-nums text-muted-foreground">
                     {notePage + 1} / {Math.ceil(notes.length / NOTES_PAGE_SIZE)}
                   </span>
                   <Button
