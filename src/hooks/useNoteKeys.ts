@@ -213,8 +213,13 @@ export const useNoteKeys = (options?: {
   const storageChecked = stored !== null && stored.storageKey === storageKey;
   const storedKey = storageChecked ? stored.key : null;
 
-  const { data: chainKey = null, isSuccess: chainKeyLoaded } =
-    useViemReadContract<Hex | null>({
+  const {
+    data: chainKey = null,
+    isSuccess: chainKeyLoaded,
+    isError: registeredKeyFailed,
+    isFetching: isCheckingRegisteredKey,
+    refetch: retryRegisteredKey,
+  } = useViemReadContract<Hex | null>({
       abi: Notes,
       address: notesContract,
       functionName: "getPublicKey",
@@ -375,6 +380,10 @@ export const useNoteKeys = (options?: {
       registeredKey,
       /** False until the published-key read lands, so null is not yet "none". */
       registeredKeyLoaded,
+      /** The published-key read failed, so whether a key exists is unknown. */
+      registeredKeyFailed: registeredKeyFailed && !registeredKey,
+      isCheckingRegisteredKey,
+      retryRegisteredKey,
       needsRegistration: Boolean(keys && !registeredKey),
       keyMismatch,
       unlock,
@@ -391,6 +400,9 @@ export const useNoteKeys = (options?: {
       keys,
       registeredKey,
       registeredKeyLoaded,
+      registeredKeyFailed,
+      isCheckingRegisteredKey,
+      retryRegisteredKey,
       keyMismatch,
       unlock,
       unlockWithResult,

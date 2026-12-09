@@ -287,6 +287,25 @@ export default function CreateInvoiceDialog() {
             {address &&
               noteKeys.registeredKeyLoaded &&
               !noteKeys.registeredKey && <MessagingKey />}
+            {address && noteKeys.registeredKeyFailed && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-3 border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm"
+              >
+                <span className="text-destructive">
+                  Couldn&apos;t check your messaging key.
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={noteKeys.isCheckingRegisteredKey}
+                  onClick={() => void noteKeys.retryRegisteredKey()}
+                >
+                  {noteKeys.isCheckingRegisteredKey ? "Checking…" : "Retry"}
+                </Button>
+              </div>
+            )}
 
             <div>
               <label htmlFor="amount">
