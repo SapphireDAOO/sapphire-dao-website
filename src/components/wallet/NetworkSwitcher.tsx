@@ -43,6 +43,8 @@ const NetworkSwitcher = ({
     switchChain(
       { chainId: id },
       {
+        // Reload so every query, cache and subscription starts on the new network.
+        onSuccess: () => window.location.reload(),
         onError: (error) =>
           toast.error(
             error.name === "UserRejectedRequestError"
