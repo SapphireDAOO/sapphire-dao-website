@@ -157,7 +157,7 @@ export const NOTES_SIGNER_ADDRESS =
 
 export const THE_GRAPH_API_URL: Record<number, string> = {
   [MAINNET]:
-    "https://api.studio.thegraph.com/query/100227/payment-processor-indexer/version/latest",
+    "https://api.studio.thegraph.com/query/100227/payment-processor/version/latest",
   [BASE_SEPOLIA]:
     process.env.NEXT_PUBLIC_THE_GRAPH_API_URL ??
     "https://api.studio.thegraph.com/query/100227/payment-processor-indexer/version/latest",
