@@ -1,7 +1,8 @@
-import { CONTRACT_API_URL } from "@/constants";
+import { contractApiUrl } from "@/constants";
 
 // The contract API sends the payer on to wherever it's configured to.
-export const AFTER_PAYMENT_URL = `${CONTRACT_API_URL}/v1/redirect`;
+export const afterPaymentUrl = (chainId: number) =>
+  `${contractApiUrl(chainId)}/v1/redirect`;
 
 // Placeholders until the marketplace publishes these pages.
 export const MARKETPLACE_LINKS = {

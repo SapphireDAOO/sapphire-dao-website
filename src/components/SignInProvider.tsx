@@ -10,14 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { useConfig, useConnection, useSignMessage, useSwitchChain } from "wagmi";
-import {
-  BaseError,
-  numberToHex,
-  type Address,
-  type EIP1193Provider,
-} from "viem";
-import { DEFAULT_CHAIN } from "@/constants";
+import { useChainId, useConnection, useSignMessage } from "wagmi";
+import { BaseError, type Address } from "viem";
 import { useMountReconnectSettled } from "@/hooks/useMountReconnectSettled";
 import { isUserRejection } from "@/lib/walletErrors";
 import { signsInAnotherApp } from "@/lib/walletApp";
@@ -63,21 +57,6 @@ const describe = (error: unknown) => {
 // The API only accepts EOA signatures, so a Safe can't sign in.
 const SMART_WALLET_CONNECTORS = new Set(["safe"]);
 
-const injectedMetaMask = () => {
-  const ethereum = (
-    window as typeof window & {
-      ethereum?: EIP1193Provider & {
-        isMetaMask?: boolean;
-        providers?: (EIP1193Provider & { isMetaMask?: boolean })[];
-      };
-    }
-  ).ethereum;
-  return (
-    ethereum?.providers?.find((provider) => provider.isMetaMask) ??
-    (ethereum?.isMetaMask ? ethereum : undefined)
-  );
-};
-
 // Module-level, so a remounted provider can't open a second prompt, and one at
 // a time, so an account change waits for the open prompt instead of stacking.
 let pendingSignIn: { key: string; attempt: Promise<string> } | null = null;
@@ -103,17 +82,18 @@ const SignInProvider = ({
     isConnected,
     status: accountStatus,
   } = useConnection();
-  const config = useConfig();
+  const appChainId = useChainId();
   const { mutateAsync: signMessageAsync } = useSignMessage();
-  const { mutateAsync: switchChainAsync } = useSwitchChain();
   const reconnectSettled = useMountReconnectSettled();
 
-  // `chain` is only set on a configured network;
-  // the API would refuse any other chain id.
-  const chainId = chain?.id;
+  // `chain` is only set on a configured network, and each network's API
+  // signs in for that network only. A reconnecting wallet is on the app's.
+  const chainId =
+    chain?.id ?? (accountStatus === "reconnecting" ? appChainId : undefined);
   const isSmartWallet = SMART_WALLET_CONNECTORS.has(connector?.id ?? "");
   const canSignIn = Boolean(isConnected && address && chainId && !isSmartWallet);
-  const accountKey = address?.toLowerCase();
+  const accountKey =
+    address && chainId ? `${chainId}:${address.toLowerCase()}` : undefined;
 
   // Storage is read after mount so the first render matches the static export.
   const [mounted, setMounted] = useState(false);
@@ -139,93 +119,62 @@ const SignInProvider = ({
 
   useEffect(() => {
     setCurrent(
-      address
-        ? { key: address.toLowerCase(), session: readSession(address) }
+      address && accountKey
+        ? { key: accountKey, session: readSession(address, chainId) }
         : null,
     );
-  }, [address]);
+  }, [accountKey, address, chainId]);
 
-  // Ignored if the wallet has moved on to another account meanwhile.
-  const syncSession = useCallback((account: Address) => {
-    const key = account.toLowerCase();
+  // Ignored if the wallet has moved on to another account or network meanwhile.
+  const syncSession = useCallback((account: Address, onChain: number) => {
+    const key = `${onChain}:${account.toLowerCase()}`;
     setCurrent((prev) =>
-      prev?.key === key ? { key, session: readSession(account) } : prev,
+      prev?.key === key ? { key, session: readSession(account, onChain) } : prev,
     );
   }, []);
 
   const session = current?.key === accountKey ? current?.session : undefined;
 
   useEffect(() => {
-    if (!session || !address) return;
+    if (!session || !address || !chainId) return;
     const timer = setTimeout(
-      () => syncSession(address),
+      () => syncSession(address, chainId),
       Math.max(0, session.expiresAt - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [address, session, syncSession]);
+  }, [address, chainId, session, syncSession]);
 
   const requestToken = useCallback(
-    (account: Address): Promise<string> => {
-      const key = account.toLowerCase();
+    (account: Address, onChain: number): Promise<string> => {
+      const key = `${onChain}:${account.toLowerCase()}`;
       if (pendingSignIn?.key === key) return pendingSignIn.attempt;
       const previous = pendingSignIn?.attempt.catch(() => undefined);
 
       setSigningInFor(key);
       const attempt: Promise<string> = Promise.resolve(previous)
-        .then(async () => {
-          const stored = readSession(account)?.token;
-          if (stored) return stored;
-
-          const metaMaskProvider =
-            connector?.id === "metaMaskSDK"
-              ? (config._internal.mipd
-                  ?.getProviders()
-                  .find(({ info }) => info.rdns === "io.metamask")?.provider ??
-                injectedMetaMask())
-              : undefined;
-          if (metaMaskProvider) {
-            if (
-              Number(await metaMaskProvider.request({ method: "eth_chainId" })) !==
-              DEFAULT_CHAIN
-            ) {
-              await metaMaskProvider.request({
-                method: "wallet_switchEthereumChain",
-                params: [{ chainId: numberToHex(DEFAULT_CHAIN) }],
-              });
-            }
-            if (
-              Number(await metaMaskProvider.request({ method: "eth_chainId" })) !==
-              DEFAULT_CHAIN
-            ) {
-              throw new Error("Switch your wallet to Ethereum and try again.");
-            }
-          }
-          if ((await connector?.getChainId()) !== DEFAULT_CHAIN) {
-            await switchChainAsync({ chainId: DEFAULT_CHAIN });
-            if ((await connector?.getChainId()) !== DEFAULT_CHAIN) {
-              throw new Error("Switch your wallet to Ethereum and try again.");
-            }
-          }
-          return signIn({
-            address: account,
-            chainId: DEFAULT_CHAIN,
-            signMessage: (message) => signMessageAsync({ account, message }),
-          }).then((session) => session.token);
-        })
+        .then(
+          () =>
+            readSession(account, onChain)?.token ??
+            signIn({
+              address: account,
+              chainId: onChain,
+              signMessage: (message) => signMessageAsync({ account, message }),
+            }).then((session) => session.token),
+        )
         .finally(() => {
           if (pendingSignIn?.attempt === attempt) pendingSignIn = null;
           setSigningInFor((prev) => (prev === key ? null : prev));
-          syncSession(account);
+          syncSession(account, onChain);
         });
       pendingSignIn = { key, attempt };
       return attempt;
     },
-    [config, connector, signMessageAsync, switchChainAsync, syncSession],
+    [signMessageAsync, syncSession],
   );
 
   const promptSignIn = useCallback(
-    (account: Address) => {
-      requestToken(account).catch((error) => {
+    (account: Address, onChain: number) => {
+      requestToken(account, onChain).catch((error) => {
         if (isUserRejection(error)) return;
         console.error("Sign-in failed", error);
         toast.error(describe(error));
@@ -239,15 +188,15 @@ const SignInProvider = ({
       return;
     // There the gate's Sign in button starts it instead.
     if (signsInAnotherApp()) return;
-    const key = address.toLowerCase();
-    if (prompted.has(key) || readSession(address)) return;
+    const key = `${chainId}:${address.toLowerCase()}`;
+    if (prompted.has(key) || readSession(address, chainId)) return;
     prompted.add(key);
-    promptSignIn(address);
+    promptSignIn(address, chainId);
   }, [address, canSignIn, chainId, promptOnConnect, promptSignIn, walletReady]);
 
   const signInNow = useCallback(() => {
-    if (canSignIn && address) promptSignIn(address);
-  }, [address, canSignIn, promptSignIn]);
+    if (canSignIn && address && chainId) promptSignIn(address, chainId);
+  }, [address, canSignIn, chainId, promptSignIn]);
 
   const withSession = useCallback(
     async <T,>(send: (token: string) => Promise<T>): Promise<T> => {
@@ -262,13 +211,13 @@ const SignInProvider = ({
 
       const token = async () => {
         try {
-          return await requestToken(address);
+          return await requestToken(address, chainId);
         } catch (error) {
           throw new Error(describe(error));
         }
       };
 
-      const stored = readSession(address)?.token;
+      const stored = readSession(address, chainId)?.token;
       if (!stored) return send(await token());
 
       // Only a stored token is retried; a fresh one
@@ -277,7 +226,7 @@ const SignInProvider = ({
         return await send(stored);
       } catch (error) {
         if (!(error instanceof SessionRejectedError)) throw error;
-        clearSession(address);
+        clearSession(address, chainId);
         return send(await token());
       }
     },

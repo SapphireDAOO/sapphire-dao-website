@@ -28,9 +28,19 @@ export const LOCAL_CHAIN_ENABLED =
   process.env.NEXT_PUBLIC_LOCAL_CHAIN === "true" ||
   process.env.NODE_ENV !== "production";
 
-export const CONTRACT_API_URL = (
-  process.env.NEXT_PUBLIC_CONTRACT_API_URL || "https://sapphiredaotesting.com"
-).replace(/\/+$/, "");
+// Each API signs in and authorizes fees for its own chain only.
+export const CONTRACT_API_URL: Record<number, string> = {
+  [MAINNET]:
+    process.env.NEXT_PUBLIC_CONTRACT_API_URL || "https://sapphiredaotesting.com",
+  [BASE_SEPOLIA]: "https://api.sapphiredaotesting.com",
+  [LOCALHOST]: "http://localhost:8080",
+};
+
+export const contractApiUrl = (chainId: number) =>
+  (CONTRACT_API_URL[chainId] ?? CONTRACT_API_URL[DEFAULT_CHAIN]).replace(
+    /\/+$/,
+    "",
+  );
 
 // The fee-receiver sidecar's per-call limit.
 export const MAX_FEE_RECEIVERS = 5;

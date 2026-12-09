@@ -1,4 +1,4 @@
-import { CONTRACT_API_URL } from "@/constants";
+import { contractApiUrl } from "@/constants";
 import type { Address, Hex } from "viem";
 import { createSiweMessage } from "viem/siwe";
 
@@ -32,6 +32,10 @@ const readSessions = (): Record<string, SignInSession> => {
   }
 };
 
+// Sessions are per chain: each chain has its own API.
+const sessionKey = (address: Address, chainId: number) =>
+  `${chainId}:${address.toLowerCase()}`;
+
 const writeSessions = (sessions: Record<string, SignInSession>) => {
   const storage = getStorage();
   if (!storage) return;
@@ -42,8 +46,12 @@ const writeSessions = (sessions: Record<string, SignInSession>) => {
   }
 };
 
-export const readSession = (address: Address): SignInSession | null => {
-  const session = readSessions()[address.toLowerCase()];
+export const readSession = (
+  address: Address,
+  chainId: number | undefined,
+): SignInSession | null => {
+  if (!chainId) return null;
+  const session = readSessions()[sessionKey(address, chainId)];
   if (
     typeof session?.token !== "string" ||
     typeof session.expiresAt !== "number" ||
@@ -54,21 +62,22 @@ export const readSession = (address: Address): SignInSession | null => {
   return session;
 };
 
-export const clearSession = (address?: Address) => {
-  if (!address) {
+export const clearSession = (address?: Address, chainId?: number) => {
+  if (!address || !chainId) {
     writeSessions({});
     return;
   }
   const sessions = readSessions();
-  delete sessions[address.toLowerCase()];
+  delete sessions[sessionKey(address, chainId)];
   writeSessions(sessions);
 };
 
 const request = async <T>(
+  chainId: number,
   path: string,
   init?: RequestInit,
 ): Promise<ApiResponse<T>> => {
-  const response = await fetch(`${CONTRACT_API_URL}${path}`, {
+  const response = await fetch(`${contractApiUrl(chainId)}${path}`, {
     ...init,
     cache: "no-store",
   });
@@ -91,7 +100,7 @@ export const signIn = async (params: {
   const { nonce, expiresAt: nonceExpiresAt } = await request<{
     nonce: string;
     expiresAt: string;
-  }>("/v1/auth/nonce");
+  }>(params.chainId, "/v1/auth/nonce");
   if (!nonce) throw new Error("no nonce was issued");
 
   const message = createSiweMessage({
@@ -112,7 +121,7 @@ export const signIn = async (params: {
     token: string;
     address: Address;
     expiresAt: string;
-  }>("/v1/auth/verify", {
+  }>(params.chainId, "/v1/auth/verify", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message, signature }),
@@ -128,7 +137,7 @@ export const signIn = async (params: {
   };
   writeSessions({
     ...readSessions(),
-    [params.address.toLowerCase()]: session,
+    [sessionKey(params.address, params.chainId)]: session,
   });
   return session;
 };

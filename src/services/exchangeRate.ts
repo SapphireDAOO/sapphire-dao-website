@@ -1,4 +1,4 @@
-import { CONTRACT_API_URL } from "@/constants";
+import { contractApiUrl } from "@/constants";
 
 export type UsdPrices = Record<string, number>;
 
@@ -20,6 +20,7 @@ type ExchangeRateResponse = {
  */
 export const fetchUsdPrices = async (
   names: string[],
+  chainId: number,
   signal?: AbortSignal,
 ): Promise<UsdPrices> => {
   const wanted = Array.from(new Set(names.filter(Boolean)));
@@ -36,7 +37,7 @@ export const fetchUsdPrices = async (
 
   try {
     const response = await fetch(
-      `${CONTRACT_API_URL}/v1/exchangeRate?${query.toString()}`,
+      `${contractApiUrl(chainId)}/v1/exchangeRate?${query.toString()}`,
       { signal, cache: "no-store" },
     );
     const payload = (await response.json()) as ExchangeRateResponse;

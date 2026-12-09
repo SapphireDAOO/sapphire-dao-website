@@ -22,7 +22,7 @@ const InvoicePrefetch = () => {
     if (!isIntermediated && !pathname?.startsWith("/dashboard")) return;
 
     const remembered = takeRememberedAccount();
-    if (!remembered || !readSession(remembered.address)) return;
+    if (!remembered || !readSession(remembered.address, remembered.chainId)) return;
     const { address, chainId } = remembered;
     void prefetchInvoicePages(chainId, address, isIntermediated);
     void queryClient.prefetchQuery(

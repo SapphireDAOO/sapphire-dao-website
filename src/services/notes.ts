@@ -1,4 +1,4 @@
-import { CONTRACT_API_URL } from "@/constants";
+import { contractApiUrl } from "@/constants";
 import { SessionRejectedError } from "@/services/auth";
 import type { Hex } from "viem";
 
@@ -142,11 +142,12 @@ export const removePendingNotesByIds = (
 };
 
 const postNotes = async (
+  chainId: number,
   path: "/v1/notes" | "/v1/notes/open",
   payload: Record<string, unknown>,
   token: string,
 ): Promise<NotesApiResponse> => {
-  const response = await fetch(`${CONTRACT_API_URL}${path}`, {
+  const response = await fetch(`${contractApiUrl(chainId)}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -166,8 +167,13 @@ const postNotes = async (
   return data;
 };
 
-export const createNote = async (payload: CreateNotePayload, token: string) =>
+export const createNote = async (
+  chainId: number,
+  payload: CreateNotePayload,
+  token: string,
+) =>
   postNotes(
+    chainId,
     "/v1/notes",
     {
       invoiceId: payload.invoiceId,
@@ -193,10 +199,12 @@ export const createNote = async (payload: CreateNotePayload, token: string) =>
   });
 
 export const setNoteOpenState = async (
+  chainId: number,
   payload: SetNoteStatePayload,
   token: string,
 ) =>
   postNotes(
+    chainId,
     "/v1/notes/open",
     {
       invoiceId: payload.invoiceId,

@@ -2,6 +2,7 @@
 
 import { useContext, useMemo, useState } from "react";
 import type { Address } from "viem";
+import { useChainId } from "wagmi";
 import {
   ContractActionsContext,
   ContractLoadingContext,
@@ -14,7 +15,7 @@ import { isNativeToken, type useCheckoutQuote } from "@/hooks/useCheckoutQuote";
 import { TextLink } from "./CheckoutLayout";
 import PaymentSteps from "./PaymentSteps";
 import { RedirectNotice, useRedirectCountdown } from "./RedirectNotice";
-import { AFTER_PAYMENT_URL, MARKETPLACE_LINKS } from "./checkoutLinks";
+import { afterPaymentUrl, MARKETPLACE_LINKS } from "./checkoutLinks";
 
 const useHoldPeriodSeconds = (invoiceId: bigint) => {
   // holdPeriod is the field's pre-rename name.
@@ -42,8 +43,9 @@ const CheckoutFlow = ({
   const holdPeriodSeconds = useHoldPeriodSeconds(invoice.invoiceId);
   const { token, amount, balance, isPayable, states, isLoadingOptions } = quote;
   const [paid, setPaid] = useState(false);
+  const chainId = useChainId();
   const countdown = useRedirectCountdown(paid, () =>
-    window.location.assign(AFTER_PAYMENT_URL),
+    window.location.assign(afterPaymentUrl(chainId)),
   );
 
   const hold =

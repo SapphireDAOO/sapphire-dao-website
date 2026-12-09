@@ -622,7 +622,7 @@ export const useInvoiceNotes = (
           share,
         };
         const result = await withSession((token) =>
-          createNoteRequest(payload, token),
+          createNoteRequest(chainId, payload, token),
         );
 
         const noteId = result.noteId?.toString?.() ?? result.noteId;
@@ -708,7 +708,7 @@ export const useInvoiceNotes = (
           noteId,
           author: address,
         };
-        await withSession((token) => setNoteOpenState(payload, token));
+        await withSession((token) => setNoteOpenState(chainId, payload, token));
         return true;
       } catch (error) {
         console.error("Failed to update note state", error);
@@ -723,7 +723,7 @@ export const useInvoiceNotes = (
         });
       }
     },
-    [address, normalizedinvoiceId, isEnabled, withSession]
+    [address, chainId, normalizedinvoiceId, isEnabled, withSession]
   );
 
   return {

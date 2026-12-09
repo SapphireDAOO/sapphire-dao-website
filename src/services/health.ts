@@ -1,4 +1,4 @@
-import { CONTRACT_API_URL } from "@/constants";
+import { contractApiUrl } from "@/constants";
 
 export type ApiHealth = {
   reachable: boolean;
@@ -8,10 +8,11 @@ export type ApiHealth = {
 };
 
 export const fetchApiHealth = async (
+  chainId: number,
   signal?: AbortSignal,
 ): Promise<ApiHealth> => {
   try {
-    const response = await fetch(`${CONTRACT_API_URL}/`, {
+    const response = await fetch(`${contractApiUrl(chainId)}/`, {
       cache: "no-store",
       signal,
     });

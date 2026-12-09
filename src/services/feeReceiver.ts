@@ -1,5 +1,5 @@
 import {
-  CONTRACT_API_URL,
+  contractApiUrl,
   MAX_FEE_RECEIVERS,
   ZERO_ADDRESS,
   getKnownPaymentToken,
@@ -61,7 +61,7 @@ export const requestFeeReceiver = async (params: {
 
   let payload: CreateResponse & ApiError;
   try {
-    const response = await fetch(`${CONTRACT_API_URL}/v1/fee-receivers`, {
+    const response = await fetch(`${contractApiUrl(params.chainId)}/v1/fee-receivers`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

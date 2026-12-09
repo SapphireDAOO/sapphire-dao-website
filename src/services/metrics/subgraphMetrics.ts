@@ -69,7 +69,7 @@ const lookUpTokenPrices = async (
   const symbols = (KNOWN_PAYMENT_TOKENS[chainId] ?? [])
     .filter((t) => t.id.toLowerCase() === ZERO_ADDRESS.toLowerCase())
     .map((t) => t.name);
-  const prices = await fetchUsdPrices(symbols, signal);
+  const prices = await fetchUsdPrices(symbols, chainId, signal);
   if (Object.keys(prices).length === 0) return false;
 
   livePricesByChain.set(chainId, {
