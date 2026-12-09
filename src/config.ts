@@ -39,11 +39,11 @@ const BASE_SEPOLIA_HTTP =
   process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL ??
   "https://base-sepolia-rpc.publicnode.com";
 
-const MAINNET_WS =
-  process.env.NEXT_PUBLIC_MAINNET_WS_URL ?? "wss://ethereum-rpc.publicnode.com";
-const MAINNET_HTTP =
-  process.env.NEXT_PUBLIC_MAINNET_RPC_URL ??
-  "https://ethereum-rpc.publicnode.com";
+// Also the backup when a private node refuses the site.
+const MAINNET_PUBLIC_WS = "wss://ethereum-rpc.publicnode.com";
+const MAINNET_PUBLIC_HTTP = "https://ethereum-rpc.publicnode.com";
+const MAINNET_WS = process.env.NEXT_PUBLIC_MAINNET_WS_URL ?? MAINNET_PUBLIC_WS;
+const MAINNET_HTTP = process.env.NEXT_PUBLIC_MAINNET_RPC_URL ?? MAINNET_PUBLIC_HTTP;
 
 const LOCAL_WS = process.env.NEXT_PUBLIC_LOCAL_WS_URL ?? "ws://127.0.0.1:8545";
 const LOCAL_HTTP =
@@ -62,7 +62,12 @@ const baseSepoliaTransport = fallback(
 );
 
 const mainnetTransport = fallback(
-  [webSocket(MAINNET_WS), http(MAINNET_HTTP)],
+  [
+    webSocket(MAINNET_WS),
+    http(MAINNET_HTTP),
+    ...(MAINNET_WS === MAINNET_PUBLIC_WS ? [] : [webSocket(MAINNET_PUBLIC_WS)]),
+    ...(MAINNET_HTTP === MAINNET_PUBLIC_HTTP ? [] : [http(MAINNET_PUBLIC_HTTP)]),
+  ],
   {
     rank: false,
     retryCount: 1,
